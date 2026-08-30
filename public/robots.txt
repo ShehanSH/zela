@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /cart
 Disallow: /wishlist
 
-Sitemap: https://zela.vercel.app/sitemap.xml
+Sitemap: https://zelaonline.vercel.app/sitemap.xml

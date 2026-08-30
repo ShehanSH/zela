@@ -50,7 +50,7 @@ Stay on the free **Spark** plan. Images go to Vercel Blob, so Firebase Storage
    all six `VITE_FIREBASE_*` values, `BLOB_READ_WRITE_TOKEN`, `ADMIN_EMAILS`
    and `VITE_SITE_URL`.
 
-`VITE_SITE_URL` is the live address (currently `https://zela.vercel.app`). It is
+`VITE_SITE_URL` is the live address (currently `https://zelaonline.vercel.app`). It is
 used for canonical URLs, the sitemap and social share previews, so it must match
 the domain people actually visit. Update it here, in `.env.local` and in
 `index.html` if you later move to a custom domain.

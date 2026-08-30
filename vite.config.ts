@@ -205,7 +205,7 @@ type SeoCollection = { slug: string; seoTitle: string; seoDescription: string; i
  * Product pages are handled per request by `api/product-meta.js`.
  */
 function loadSeoData() {
-  const SITE_URL = process.env.VITE_SITE_URL || "https://zela.vercel.app";
+  const SITE_URL = process.env.VITE_SITE_URL || "https://zelaonline.vercel.app";
 
   const collections = JSON.parse(
     readFileSync(join(root, "src", "data", "collections.json"), "utf8"),

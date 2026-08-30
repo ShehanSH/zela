@@ -5,7 +5,7 @@
  * Product catalogue lives in `src/data/products.ts`.
  */
 
-export const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://zela.vercel.app";
+export const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://zelaonline.vercel.app";
 
 export const SITE_NAME = "Zela";
 export const SITE_TAGLINE = "Office & Casual Wear";
