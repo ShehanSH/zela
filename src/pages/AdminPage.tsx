@@ -1,0 +1,661 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
+import { getDb, getFirebaseAuth } from "../lib/firebase";
+import { isFirebaseConfigured } from "../lib/firebaseConfig";
+import { collections } from "../data/collections";
+import type { Product, ProductCategory, ProductStatus, Promo } from "../types/product";
+import { compressImage } from "../utils/image";
+import { Seo } from "../components/Seo";
+import "../styles/admin.css";
+
+const statuses: { value: ProductStatus; label: string }[] = [
+  { value: "available", label: "Available" },
+  { value: "sold-out", label: "Sold out" },
+  { value: "coming-soon", label: "Coming soon" },
+];
+
+const allSizes = ["S", "M", "L", "XL"];
+
+type Draft = {
+  id: string;
+  slug: string;
+  name: string;
+  price: string;
+  salePrice: string;
+  offerLabel: string;
+  color: string;
+  material: string;
+  sizes: string[];
+  images: string[];
+  categories: ProductCategory[];
+  status: ProductStatus;
+  isNewArrival: boolean;
+  featuredLabel: string;
+  description: string;
+  seoTitle: string;
+  seoDescription: string;
+  alt: string;
+};
+
+function emptyDraft(): Draft {
+  return {
+    id: "",
+    slug: "",
+    name: "",
+    price: "",
+    salePrice: "",
+    offerLabel: "",
+    color: "",
+    material: "",
+    sizes: [...allSizes],
+    images: [],
+    categories: [],
+    status: "available",
+    isNewArrival: true,
+    featuredLabel: "",
+    description: "",
+    seoTitle: "",
+    seoDescription: "",
+    alt: "",
+  };
+}
+
+function toDraft(product: Product): Draft {
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    price: product.price != null ? String(product.price) : "",
+    salePrice: product.salePrice != null ? String(product.salePrice) : "",
+    offerLabel: product.offerLabel ?? "",
+    color: product.color ?? "",
+    material: product.material ?? "",
+    sizes: product.sizes ?? [],
+    images: product.images ?? [],
+    categories: product.categories ?? [],
+    status: product.status,
+    isNewArrival: Boolean(product.isNewArrival),
+    featuredLabel: product.featuredLabel ?? "",
+    description: product.description ?? "",
+    seoTitle: product.seoTitle ?? "",
+    seoDescription: product.seoDescription ?? "",
+    alt: product.alt ?? "",
+  };
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function AdminPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) {
+      setCheckingAuth(false);
+      return;
+    }
+    return onAuthStateChanged(auth, (current) => {
+      setUser(current);
+      setCheckingAuth(false);
+    });
+  }, []);
+
+  if (!isFirebaseConfigured) {
+    return (
+      <div className="admin admin-centered">
+        <div className="admin-card">
+          <h1>Dashboard not connected</h1>
+          <p>
+            Firebase details are missing. Copy <code>.env.example</code> to <code>.env.local</code>, paste your
+            Firebase web config, then restart the dev server.
+          </p>
+          <Link className="text-link" to="/">
+            Back to site
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (checkingAuth) return <div className="admin admin-centered" aria-busy="true" />;
+  if (!user) return <LoginScreen />;
+  return <Dashboard user={user} />;
+}
+
+function LoginScreen() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch {
+      // Deliberately vague: never reveal whether the email exists.
+      setError("Email or password is incorrect.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin admin-centered">
+      <form className="admin-card" onSubmit={handleSubmit}>
+        <img src="/newlogo.png" alt="Zela" width="64" height="64" />
+        <h1>Admin sign in</h1>
+        <p>Only for Zela staff. Customers never need an account.</p>
+
+        <label>
+          <span>Email</span>
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </label>
+        <label>
+          <span>Password</span>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </label>
+
+        {error ? <p className="admin-message is-error">{error}</p> : null}
+
+        <button type="submit" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+        <Link className="text-link" to="/">
+          Back to site
+        </Link>
+      </form>
+    </div>
+  );
+}
+
+function Dashboard({ user }: { user: User }) {
+  const [list, setList] = useState<Product[]>([]);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [promo, setPromo] = useState<Promo>({ enabled: false, text: "", link: "" });
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const isEditing = Boolean(draft.id);
+  const slug = useMemo(() => draft.slug || slugify(draft.name), [draft.slug, draft.name]);
+
+  useEffect(() => {
+    const db = getDb();
+    if (!db) return;
+
+    const unsubscribeProducts = onSnapshot(
+      query(collection(db, "products"), orderBy("displayOrder", "desc")),
+      (snapshot) => setList(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }) as Product)),
+      (error) => setMessage({ kind: "error", text: `Could not load products: ${error.message}` }),
+    );
+
+    const unsubscribePromo = onSnapshot(doc(db, "settings", "promo"), (snapshot) => {
+      if (snapshot.exists()) setPromo(snapshot.data() as Promo);
+    });
+
+    return () => {
+      unsubscribeProducts();
+      unsubscribePromo();
+    };
+  }, []);
+
+  function update<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function toggle<T>(values: T[], value: T) {
+    return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+  }
+
+  async function handleUpload(files: FileList | null) {
+    if (!files?.length) return;
+
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await user.getIdToken();
+      const uploaded: string[] = [];
+
+      for (const file of files) {
+        const { blob, filename } = await compressImage(file);
+        const response = await fetch(`/api/upload?filename=${encodeURIComponent(filename)}`, {
+          method: "POST",
+          headers: { "Content-Type": "image/webp", Authorization: `Bearer ${token}` },
+          body: blob,
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Upload failed");
+        uploaded.push(data.url);
+      }
+
+      setDraft((current) => ({ ...current, images: [...current.images, ...uploaded] }));
+      setMessage({ kind: "ok", text: `${uploaded.length} image(s) uploaded.` });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Upload failed" });
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function handleSave(event: FormEvent) {
+    event.preventDefault();
+    const db = getDb();
+    if (!db) return;
+
+    if (!draft.name.trim()) return setMessage({ kind: "error", text: "Product name is required." });
+    if (!draft.images.length) return setMessage({ kind: "error", text: "Add at least one image." });
+    if (!draft.categories.length) return setMessage({ kind: "error", text: "Pick at least one category." });
+
+    const clash = list.find((item) => item.slug === slug && item.id !== draft.id);
+    if (clash) return setMessage({ kind: "error", text: `Another product already uses the address "${slug}".` });
+
+    const price = draft.price ? Number(draft.price) : null;
+    const salePrice = draft.salePrice ? Number(draft.salePrice) : null;
+    if (salePrice != null && price != null && salePrice >= price) {
+      return setMessage({ kind: "error", text: "Offer price must be lower than the normal price." });
+    }
+
+    const id = draft.id || `${slug}-${Date.now().toString(36)}`;
+    const existing = list.find((item) => item.id === draft.id);
+
+    const payload = {
+      slug,
+      name: draft.name.trim(),
+      price,
+      salePrice,
+      offerLabel: draft.offerLabel.trim() || null,
+      currency: "LKR",
+      color: draft.color.trim() || null,
+      material: draft.material.trim() || null,
+      sizes: draft.sizes,
+      images: draft.images,
+      categories: draft.categories,
+      status: draft.status,
+      isNewArrival: draft.isNewArrival,
+      featuredLabel: draft.featuredLabel.trim() || null,
+      description: draft.description.trim() || null,
+      seoTitle: draft.seoTitle.trim() || `${draft.name.trim()} | Zela Sri Lanka`,
+      seoDescription:
+        draft.seoDescription.trim() ||
+        draft.description.trim() ||
+        `${draft.name.trim()} by Zela — women's office and casual wear made in Sri Lanka. Order via WhatsApp.`,
+      alt: draft.alt.trim() || `Zela ${draft.name.trim().toLowerCase()}`,
+      // Newest first. Existing products keep the order they already had.
+      displayOrder: existing?.displayOrder ?? Date.now(),
+      updatedAt: serverTimestamp(),
+    };
+
+    setBusy(true);
+    try {
+      await setDoc(doc(db, "products", id), payload, { merge: true });
+      setDraft(emptyDraft());
+      setMessage({
+        kind: "ok",
+        text: isEditing ? "Changes saved and live on the site." : "Product added and live on the site.",
+      });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Save failed" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete(product: Product) {
+    const db = getDb();
+    if (!db) return;
+    if (!window.confirm(`Delete "${product.name}"? This removes it from the site immediately.`)) return;
+
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, "products", product.id));
+      if (draft.id === product.id) setDraft(emptyDraft());
+      setMessage({ kind: "ok", text: `Deleted ${product.name}.` });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Delete failed" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSavePromo() {
+    const db = getDb();
+    if (!db) return;
+    setBusy(true);
+    try {
+      await setDoc(doc(db, "settings", "promo"), promo);
+      setMessage({ kind: "ok", text: "Banner updated." });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Could not save banner" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin">
+      <Seo title="Zela Admin" description="Product dashboard." path="/admin" noindex />
+
+      <header className="admin-head">
+        <div>
+          <h1>Product dashboard</h1>
+          <p>
+            Signed in as {user.email}. Changes appear on the live site straight away — no commit, no redeploy.
+          </p>
+        </div>
+        <div className="admin-head-actions">
+          <a className="admin-link" href="/" target="_blank" rel="noreferrer">
+            View site
+          </a>
+          <button type="button" className="admin-link" onClick={() => signOut(getFirebaseAuth()!)}>
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      {message ? <p className={`admin-message is-${message.kind}`}>{message.text}</p> : null}
+
+      <section className="admin-promo">
+        <h2>Announcement banner</h2>
+        <div className="admin-promo-row">
+          <label className="admin-chip">
+            <input
+              type="checkbox"
+              checked={promo.enabled}
+              onChange={(event) => setPromo({ ...promo, enabled: event.target.checked })}
+            />
+            <span>Show banner</span>
+          </label>
+          <input
+            value={promo.text}
+            onChange={(event) => setPromo({ ...promo, text: event.target.value })}
+            placeholder="Free delivery on orders over Rs. 5000"
+          />
+          <input
+            value={promo.link ?? ""}
+            onChange={(event) => setPromo({ ...promo, link: event.target.value })}
+            placeholder="/offers (optional link)"
+          />
+          <button type="button" onClick={handleSavePromo} disabled={busy}>
+            Save
+          </button>
+        </div>
+      </section>
+
+      <div className="admin-body">
+        <form className="admin-form" onSubmit={handleSave}>
+          <h2>{isEditing ? "Edit product" : "Add a product"}</h2>
+
+          <label>
+            <span>Product name</span>
+            <input
+              value={draft.name}
+              onChange={(event) => update("name", event.target.value)}
+              placeholder="Lilac Embroidered Blouse"
+              required
+            />
+          </label>
+
+          <p className="admin-hint">
+            Page address: <code>/products/{slug || "…"}</code>
+          </p>
+
+          <div className="admin-row">
+            <label>
+              <span>Price (Rs.)</span>
+              <input
+                type="number"
+                min="0"
+                value={draft.price}
+                onChange={(event) => update("price", event.target.value)}
+                placeholder="1690"
+              />
+            </label>
+            <label>
+              <span>Availability</span>
+              <select value={draft.status} onChange={(event) => update("status", event.target.value as ProductStatus)}>
+                {statuses.map((status) => (
+                  <option key={status.value} value={status.value}>
+                    {status.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <fieldset>
+            <legend>Offer</legend>
+            <div className="admin-row">
+              <label>
+                <span>Offer price (Rs.)</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={draft.salePrice}
+                  onChange={(event) => update("salePrice", event.target.value)}
+                  placeholder="Leave empty for no offer"
+                />
+              </label>
+              <label>
+                <span>Badge text</span>
+                <input
+                  value={draft.offerLabel}
+                  onChange={(event) => update("offerLabel", event.target.value)}
+                  placeholder="Auto, e.g. 20% OFF"
+                />
+              </label>
+            </div>
+            <p className="admin-hint">
+              Set an offer price and the product shows the old price crossed out, plus a badge, and appears in the
+              Offers section.
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Categories</legend>
+            <div className="admin-chips">
+              {collections.map((entry) => (
+                <label key={entry.slug} className="admin-chip">
+                  <input
+                    type="checkbox"
+                    checked={draft.categories.includes(entry.slug)}
+                    onChange={() => update("categories", toggle(draft.categories, entry.slug))}
+                  />
+                  <span>{entry.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Sizes</legend>
+            <div className="admin-chips">
+              {allSizes.map((size) => (
+                <label key={size} className="admin-chip">
+                  <input
+                    type="checkbox"
+                    checked={draft.sizes.includes(size)}
+                    onChange={() => update("sizes", toggle(draft.sizes, size))}
+                  />
+                  <span>{size}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <label>
+            <span>Short description</span>
+            <textarea
+              rows={3}
+              value={draft.description}
+              onChange={(event) => update("description", event.target.value)}
+              placeholder="A lilac blouse with puff sleeves and delicate embroidery."
+            />
+          </label>
+
+          <div className="admin-row">
+            <label>
+              <span>Colour</span>
+              <input value={draft.color} onChange={(event) => update("color", event.target.value)} placeholder="Lilac" />
+            </label>
+            <label>
+              <span>Material</span>
+              <input
+                value={draft.material}
+                onChange={(event) => update("material", event.target.value)}
+                placeholder="Polly Cotton"
+              />
+            </label>
+          </div>
+
+          <fieldset>
+            <legend>Images</legend>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(event) => handleUpload(event.target.files)}
+            />
+            <p className="admin-hint">
+              Photos are shrunk and converted to WebP on this device, then stored online. The first image is used on
+              product cards.
+            </p>
+            {draft.images.length ? (
+              <ul className="admin-thumbs">
+                {draft.images.map((image, index) => (
+                  <li key={image}>
+                    <img src={image} alt="" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        update(
+                          "images",
+                          draft.images.filter((item) => item !== image),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                    {index === 0 ? <em>Main</em> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </fieldset>
+
+          <details className="admin-advanced">
+            <summary>Extra options</summary>
+            <label className="admin-chip">
+              <input
+                type="checkbox"
+                checked={draft.isNewArrival}
+                onChange={(event) => update("isNewArrival", event.target.checked)}
+              />
+              <span>Show in New Arrivals</span>
+            </label>
+            <label>
+              <span>Highlight label (e.g. New, Best pick)</span>
+              <input value={draft.featuredLabel} onChange={(event) => update("featuredLabel", event.target.value)} />
+            </label>
+            <label>
+              <span>Image alt text (accessibility & SEO)</span>
+              <input value={draft.alt} onChange={(event) => update("alt", event.target.value)} />
+            </label>
+            <label>
+              <span>SEO title</span>
+              <input value={draft.seoTitle} onChange={(event) => update("seoTitle", event.target.value)} />
+            </label>
+            <label>
+              <span>SEO description</span>
+              <textarea
+                rows={2}
+                value={draft.seoDescription}
+                onChange={(event) => update("seoDescription", event.target.value)}
+              />
+            </label>
+          </details>
+
+          <div className="admin-actions">
+            <button type="submit" disabled={busy}>
+              {busy ? "Working…" : isEditing ? "Save changes" : "Add product"}
+            </button>
+            {isEditing ? (
+              <button type="button" className="ghost" onClick={() => setDraft(emptyDraft())}>
+                Cancel
+              </button>
+            ) : null}
+          </div>
+        </form>
+
+        <section className="admin-list">
+          <h2>Products ({list.length})</h2>
+          <ul>
+            {list.map((product) => (
+              <li key={product.id}>
+                <img src={product.images?.[0]} alt="" />
+                <div>
+                  <strong>{product.name}</strong>
+                  <span>
+                    {product.salePrice ? `Rs. ${product.salePrice} (offer)` : product.price ? `Rs. ${product.price}` : "No price"}
+                    {" · "}
+                    {product.status}
+                  </span>
+                </div>
+                <div className="admin-list-actions">
+                  <button type="button" onClick={() => setDraft(toDraft(product))}>
+                    Edit
+                  </button>
+                  <button type="button" className="danger" onClick={() => handleDelete(product)}>
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

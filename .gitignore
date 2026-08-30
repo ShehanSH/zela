@@ -1,0 +1,36 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+.vite
+
+# Original full-size product photos (~73 MB), kept locally only.
+# The site serves the optimised WebP copies in public/images/ instead.
+# Keep your own backup of these — `npm run optimize-images` needs them.
+/images/
+
+# Secrets — never commit.
+# .env.example is the only env file that belongs in the repo, and it must
+# contain empty placeholders, never real values.
+.env
+.env.*
+!.env.example
+*.local
+
+# Credential files, in case any are ever downloaded into the project
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*credentials*.json
+*.pem
+*.key
+*.p12
+
+# Vercel
+.vercel
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

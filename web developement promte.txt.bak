@@ -1,0 +1,1067 @@
+# Zela — Modern Fashion Brand Website Redesign & Frontend Modernization
+
+You are working on my existing **Zela** clothing brand website.
+
+Zela is a women's clothing brand focused on **office & casual wear**. I already have a working website, but the current implementation feels like an old/static website and does not have the visual quality, UX, or polish of a modern fashion brand website.
+
+Your task is to **modernize the existing website into a premium, modern fashion-brand web experience** while keeping the core business model simple.
+
+---
+
+## 1. IMPORTANT BUSINESS MODEL
+
+This is **NOT a traditional e-commerce website**.
+
+Do NOT add:
+
+* User login
+* User registration
+* Customer accounts
+* Payment gateway
+* Checkout system
+* Shopping cart
+* Online payment
+* Database
+* Backend API
+* Complex e-commerce functionality
+* Order management system
+
+Customers will contact us manually through **WhatsApp Business** to purchase products.
+
+The main purpose of the website is:
+
+> **Discover → Explore → Choose → Contact Zela on WhatsApp**
+
+The website should work primarily as a **modern digital catalogue / fashion storefront**.
+
+---
+
+# 2. FIRST — INSPECT THE EXISTING PROJECT
+
+Before changing anything:
+
+1. Inspect the entire existing project structure.
+2. Understand the current HTML, CSS and JavaScript implementation.
+3. Identify all existing pages/components/features.
+4. Identify the current product data structure.
+5. Identify the existing wishlist implementation.
+6. Identify the existing WhatsApp functionality.
+7. Inspect the `/image` or image-related folders.
+8. Inspect the logo image provided in the project.
+9. Inspect all product image folders and determine which products belong to which categories/status.
+10. Reuse existing functionality where it is good instead of unnecessarily rewriting everything.
+
+Do not blindly replace the project.
+
+First understand what already exists and then improve it.
+
+---
+
+# 3. MODERN TECH STACK
+
+The current website uses HTML/CSS/JavaScript.
+
+Modernize the frontend using a suitable modern stack.
+
+Preferred:
+
+* React
+* Vite
+* TypeScript
+* Modern CSS / Tailwind CSS if appropriate
+* Component-based architecture
+* Responsive design
+* Modern routing if multiple pages/routes are required
+
+Keep the project lightweight.
+
+Do NOT introduce unnecessary libraries or complex architecture.
+
+Avoid adding a backend/database just because this is a modern application.
+
+The product catalogue can remain **static/local data driven**.
+
+For example:
+
+```text
+src/
+  components/
+  pages/
+  data/
+  assets/
+  hooks/
+  utils/
+  styles/
+```
+
+Use clean, maintainable and reusable components.
+
+---
+
+# 4. CORE WEBSITE PURPOSE
+
+The website should immediately communicate:
+
+**ZELA**
+Office & Casual Wear
+
+The website should make customers want to:
+
+* Browse new arrivals
+* Discover available products
+* View product details
+* Save products to wishlist
+* Discover upcoming/new-coming products
+* See sold-out products
+* Contact Zela through WhatsApp
+
+The experience should feel closer to a **modern fashion brand website** than an online shopping website.
+
+---
+
+# 5. MODERN HOMEPAGE
+
+Redesign the homepage completely if necessary.
+
+The homepage should have a strong visual hierarchy.
+
+Suggested structure:
+
+### Hero Section
+
+Large premium fashion-focused hero section.
+
+Include:
+
+* Zela logo
+* Short brand statement
+* Strong headline
+* Short supporting text
+* Primary CTA: "Shop New Arrivals"
+* Secondary CTA: "Explore Collection"
+
+Do not make the hero overly complicated.
+
+Use the actual Zela branding and logo provided in the project.
+
+---
+
+### Featured / New Arrivals
+
+Create a visually attractive section for the latest products.
+
+Example:
+
+**New Arrivals**
+
+"Fresh styles, made for every day."
+
+Display products using modern product cards.
+
+Each card should include:
+
+* Product image
+* Product name
+* Price
+* Available sizes
+* Wishlist button
+* Availability status
+* WhatsApp CTA where appropriate
+
+---
+
+### Shop by Collection
+
+Create elegant category/collection sections.
+
+For example:
+
+* Office Wear
+* Casual Wear
+* Tops
+* Blouses
+* New Arrivals
+
+Use visual cards rather than boring text buttons.
+
+---
+
+### Limited / Featured Products
+
+Create a section that can highlight products such as:
+
+* Trending
+* Best Picks
+* Limited Stock
+* Customer Favorites
+
+Keep the UI visually clean.
+
+---
+
+### Coming Soon
+
+Create a dedicated section for products that are coming soon.
+
+Example:
+
+**Coming Soon**
+
+"Something beautiful is on the way."
+
+Products can show:
+
+* Image
+* Product name
+* Coming Soon badge
+
+Do not allow customers to purchase these products.
+
+---
+
+### Sold Out
+
+Create a dedicated way to display OOS products.
+
+Sold-out products should NOT simply disappear.
+
+They can be displayed with:
+
+**SOLD OUT**
+
+and a visually muted product image.
+
+Allow customers to view the product details but clearly communicate that it is currently unavailable.
+
+---
+
+### Brand Story
+
+Add a short section introducing Zela.
+
+Keep it minimal and premium.
+
+Example concept:
+
+**Style made for every day.**
+
+Do not create a huge paragraph.
+
+The website should remain visually focused.
+
+---
+
+### WhatsApp CTA
+
+Create a strong final CTA section:
+
+**Found something you love?**
+
+"Message us on WhatsApp and we'll help you with your order."
+
+CTA:
+
+**Chat with Zela on WhatsApp**
+
+This should open the existing Zela WhatsApp Business account.
+
+---
+
+# 6. PRODUCT CATALOGUE
+
+Create a modern catalogue experience.
+
+Users should be able to browse products without logging in.
+
+Product categories/statuses should be clearly represented.
+
+Suggested filters:
+
+* All
+* New Arrivals
+* Available
+* Coming Soon
+* Sold Out
+
+If appropriate, also provide category filters.
+
+Do not overcomplicate filtering.
+
+---
+
+# 7. PRODUCT CARD DESIGN
+
+Product cards are extremely important.
+
+Create premium fashion-style product cards.
+
+Each card should have:
+
+* Large product image
+* Clean image ratio
+* Product name
+* Price
+* Available size
+* Status badge
+* Wishlist icon
+* Hover interaction
+* Subtle animation
+
+For available products:
+
+**Order via WhatsApp**
+
+For sold-out:
+
+**Sold Out**
+
+For coming soon:
+
+**Coming Soon**
+
+Avoid excessive buttons.
+
+---
+
+# 8. PRODUCT DETAILS
+
+Create a modern product detail page/modal.
+
+Show:
+
+* Large product images
+* Product name
+* Price
+* Description
+* Material
+* Available sizes
+* Color
+* Availability
+* Wishlist
+* WhatsApp ordering CTA
+
+Example CTA:
+
+**Order via WhatsApp**
+
+When clicked, generate a WhatsApp message containing the selected product information.
+
+Example:
+
+"Hi Zela, I'm interested in the [Product Name]. Is it available?"
+
+Use the existing WhatsApp Business number/functionality from the project.
+
+Do not create a new backend.
+
+---
+
+# 9. WISHLIST
+
+The existing website already has a wishlist feature.
+
+Keep this functionality.
+
+Improve the UI/UX.
+
+Wishlist should work without login or registration.
+
+Use:
+
+**localStorage**
+
+to persist wishlist items.
+
+Users should be able to:
+
+* Add product
+* Remove product
+* View wishlist
+* See wishlist count
+* Open product from wishlist
+
+Create a beautiful empty wishlist state.
+
+Example:
+
+**Your wishlist is waiting for something beautiful.**
+
+CTA:
+
+**Explore Collection**
+
+---
+
+# 10. WHATSAPP-FIRST EXPERIENCE
+
+WhatsApp is the actual ordering channel.
+
+Make WhatsApp integration feel like a core part of the website rather than an afterthought.
+
+Use clear CTA wording such as:
+
+* Order via WhatsApp
+* Chat with Zela
+* Ask about this item
+* Check availability
+
+Do not create checkout.
+
+Do not create payment functionality.
+
+Do not create an account system.
+
+---
+
+# 11. NAVIGATION
+
+Create a modern responsive navigation bar.
+
+Desktop:
+
+ZELA logo | New Arrivals | Collection | Coming Soon | Wishlist | WhatsApp
+
+Mobile:
+
+Use a clean mobile navigation/menu.
+
+The navigation should remain minimal.
+
+The logo should use the actual Zela logo image from the project.
+
+Do not recreate the logo using text if the provided logo is available.
+
+---
+
+# 12. VISUAL DESIGN DIRECTION
+
+The website should look like a **premium modern women's fashion brand**.
+
+Avoid:
+
+* Generic Bootstrap-looking layouts
+* Excessive borders
+* Excessive shadows
+* Cheap-looking gradients
+* Too many colors
+* Huge amounts of text
+* Crowded UI
+* Old-fashioned cards
+* Basic HTML buttons
+* Generic e-commerce templates
+
+Use:
+
+* Elegant typography
+* Strong whitespace
+* Large product imagery
+* Clean layouts
+* Subtle animations
+* Premium spacing
+* Minimal UI
+* Soft neutral background colors
+* Sophisticated accent colors
+* Modern typography hierarchy
+
+Use the existing Zela logo and brand identity as the visual starting point.
+
+The design should feel:
+
+**Elegant + Feminine + Modern + Minimal + Premium**
+
+Do not make it overly luxurious or complicated.
+
+---
+
+# 13. COLOR SYSTEM
+
+Create a proper design system.
+
+Use colors that complement the existing Zela logo.
+
+Suggested direction:
+
+* Warm white / off-white
+* Soft beige / neutral tones
+* Black / charcoal for typography
+* Gold-inspired subtle accent based on the Zela logo
+
+Do not use too many colors.
+
+Create CSS variables/design tokens for:
+
+* Background
+* Foreground
+* Primary
+* Secondary
+* Muted
+* Border
+* Accent
+* Success
+* Sold-out
+
+Keep contrast accessible.
+
+---
+
+# 14. TYPOGRAPHY
+
+Use modern typography.
+
+Create a clear hierarchy:
+
+* Hero heading
+* Section heading
+* Product name
+* Price
+* Supporting text
+* Buttons
+* Navigation
+
+Use a modern sans-serif font and, if appropriate, a tasteful fashion/editorial font for large headings.
+
+Do not use decorative fonts everywhere.
+
+Typography should feel premium but remain highly readable.
+
+---
+
+# 15. PRODUCT IMAGES
+
+This is extremely important.
+
+I have provided product images inside the project.
+
+Inspect the image folders and use the actual product images.
+
+Do not create fake product images.
+
+Do not replace the existing product photography.
+
+Maintain the original product colors accurately.
+
+Use appropriate image cropping and object positioning.
+
+Product images should be the visual focus of the catalogue.
+
+---
+
+# 16. IMAGE PERFORMANCE
+
+Follow modern image performance best practices.
+
+Implement:
+
+* Lazy loading for below-the-fold images
+* Proper image dimensions
+* Responsive images where appropriate
+* WebP/AVIF where practical
+* Optimized image loading
+* Avoid loading every image immediately
+* Preload only critical hero imagery
+* Use appropriate aspect ratios
+* Prevent layout shift while images load
+* Use skeleton/loading states where useful
+
+The homepage hero image can be loaded eagerly if it is critical above-the-fold content.
+
+Product grid images should generally be lazy-loaded.
+
+---
+
+# 17. PERFORMANCE
+
+The website should be fast.
+
+Follow modern frontend performance best practices:
+
+* Code splitting where appropriate
+* Lazy-load non-critical components
+* Avoid unnecessary dependencies
+* Optimize images
+* Avoid unnecessary re-renders
+* Minimize JavaScript where possible
+* Use reusable components
+* Avoid duplicated logic
+* Keep bundle size reasonable
+
+Do not sacrifice performance for unnecessary animations.
+
+---
+
+# 18. RESPONSIVE DESIGN
+
+The website must look excellent on:
+
+* Mobile phones
+* Tablets
+* Laptops
+* Desktop monitors
+
+Design mobile-first.
+
+Pay special attention to mobile because many customers will likely discover products through Facebook/Instagram and open the website on their phones.
+
+Product grids should adapt intelligently.
+
+Example:
+
+Mobile → 2 columns where appropriate
+
+Tablet → 2–3 columns
+
+Desktop → 3–4 columns
+
+Do not make product cards too small.
+
+---
+
+# 19. ANIMATIONS
+
+Add subtle modern animations.
+
+Examples:
+
+* Fade-in sections
+* Product card hover
+* Image zoom on hover
+* Smooth navigation
+* Button hover
+* Wishlist animation
+* Page transitions where useful
+
+Animations should be:
+
+* Fast
+* Smooth
+* Subtle
+
+Do NOT over-animate the website.
+
+Respect:
+
+`prefers-reduced-motion`
+
+for accessibility.
+
+---
+
+# 20. MICRO INTERACTIONS
+
+Improve the feeling of the application through small interactions.
+
+Examples:
+
+* Wishlist icon changes state
+* Wishlist count updates smoothly
+* WhatsApp button has subtle hover interaction
+* Product cards respond to hover
+* Filters transition smoothly
+* Image loading uses a skeleton/placeholder
+* Toast when adding/removing wishlist item
+
+These details should make the website feel like a polished modern web application.
+
+---
+
+# 21. ACCESSIBILITY
+
+Follow accessibility best practices.
+
+Include:
+
+* Semantic HTML
+* Proper heading hierarchy
+* Accessible buttons
+* Keyboard navigation
+* Focus states
+* Alt text for product images
+* Accessible labels for icons
+* Good color contrast
+* Reduced-motion support
+
+Do not use icons without accessible labels.
+
+---
+
+# 22. SEO
+
+Because this is a public product catalogue, implement basic SEO best practices.
+
+Include:
+
+* Proper page titles
+* Meta descriptions
+* Open Graph metadata
+* Semantic HTML
+* Product-specific titles where appropriate
+* Descriptive image alt text
+* Clean URLs if routing is used
+* Favicon using the Zela branding if available
+
+The website should be easy to share on Facebook/Instagram/WhatsApp.
+
+---
+
+# 23. SOCIAL MEDIA FRIENDLY
+
+Customers may arrive from:
+
+* Facebook
+* Instagram
+* TikTok
+* WhatsApp
+
+Therefore the website should have excellent mobile UX.
+
+When someone shares the website, use appropriate Open Graph metadata.
+
+Make product pages shareable where possible.
+
+---
+
+# 24. PRODUCT DATA ARCHITECTURE
+
+Since there is no database, create a clean local product data structure.
+
+For example:
+
+```ts
+type ProductStatus = 
+  | "available"
+  | "sold-out"
+  | "coming-soon";
+
+interface Product {
+  id: string;
+  name: string;
+  price?: number;
+  currency?: string;
+  color?: string;
+  material?: string;
+  sizes?: string[];
+  images: string[];
+  category?: string;
+  status: ProductStatus;
+  description?: string;
+}
+```
+
+Keep product information separate from UI components.
+
+This should make it very easy for me to add a new product later.
+
+Adding a product should ideally require changing only the product data rather than modifying UI code.
+
+---
+
+# 25. EASY PRODUCT MANAGEMENT
+
+Because this is a static website, make product updates simple.
+
+I should be able to:
+
+* Add a new product
+* Change price
+* Change status
+* Add images
+* Mark product sold out
+* Mark product coming soon
+* Change sizes
+* Change category
+
+without touching complicated code.
+
+Create clear documentation/comments explaining where product information should be updated.
+
+---
+
+# 26. ERROR / EMPTY STATES
+
+Create polished states for:
+
+* No wishlist items
+* No products in a category
+* Image loading
+* Missing product
+* Invalid product URL
+
+Do not show ugly browser/default error states.
+
+---
+
+# 27. FOOTER
+
+Create a modern minimal footer.
+
+Include:
+
+**ZELA**
+
+Office & Casual Wear
+
+Links:
+
+* Home
+* Collection
+* New Arrivals
+* Wishlist
+* WhatsApp
+
+Social links if they already exist in the project.
+
+Keep it clean.
+
+---
+
+# 28. DO NOT OVERENGINEER
+
+This is very important.
+
+I intentionally do NOT want:
+
+* Database
+* Authentication
+* Admin dashboard
+* Backend
+* Checkout
+* Payment gateway
+* Customer accounts
+* Order management
+* Inventory management system
+
+The website is a **beautiful static catalogue + WhatsApp ordering experience**.
+
+Use the simplest architecture that achieves a premium result.
+
+---
+
+# 29. CODE QUALITY
+
+Follow modern development best practices.
+
+Ensure:
+
+* Reusable components
+* Clear folder structure
+* TypeScript types
+* No duplicated code
+* No hardcoded repeated UI
+* Clean naming
+* Small focused components
+* Proper separation of data and presentation
+* Maintainable CSS
+* No unnecessary dependencies
+* No console errors
+* No broken links
+* No unused imports
+* No obvious accessibility issues
+
+---
+
+# 30. IMPORTANT — USE THE EXISTING ASSETS
+
+Inside the project I have provided:
+
+* Zela logo
+* Product images
+* Product folders
+
+Inspect them carefully.
+
+Use the actual assets.
+
+Map the product folders/images into the product catalogue.
+
+Do not invent products that do not exist.
+
+Do not invent product details that cannot be determined from the existing project.
+
+If product information is missing, structure the code so I can easily add it later.
+
+---
+
+# 31. FINAL UX GOAL
+
+The final website should feel like this:
+
+A customer sees a beautiful Zela homepage.
+
+↓
+
+They discover New Arrivals.
+
+↓
+
+They browse beautiful product photography.
+
+↓
+
+They open a product.
+
+↓
+
+They see the product details.
+
+↓
+
+They save it to Wishlist if they like it.
+
+↓
+
+They click:
+
+**Order via WhatsApp**
+
+↓
+
+WhatsApp opens with a pre-filled message.
+
+↓
+
+The customer continues the purchase manually with Zela.
+
+That is the complete customer journey.
+
+---
+
+# 32. DEVELOPMENT PROCESS
+
+Follow this process:
+
+### Step 1
+
+Inspect the existing project completely.
+
+### Step 2
+
+Identify reusable functionality.
+
+### Step 3
+
+Create a modernization plan.
+
+### Step 4
+
+Set up the modern frontend stack if required.
+
+### Step 5
+
+Create the design system.
+
+### Step 6
+
+Build reusable components.
+
+### Step 7
+
+Implement the homepage.
+
+### Step 8
+
+Implement catalogue/product grid.
+
+### Step 9
+
+Implement product details.
+
+### Step 10
+
+Improve wishlist.
+
+### Step 11
+
+Improve WhatsApp ordering.
+
+### Step 12
+
+Implement responsive design.
+
+### Step 13
+
+Optimize images and performance.
+
+### Step 14
+
+Implement SEO/accessibility.
+
+### Step 15
+
+Test the complete website.
+
+### Step 16
+
+Fix all visual, responsive and functional issues.
+
+---
+
+# 33. BEFORE FINISHING
+
+Run the project and verify:
+
+* Desktop layout
+* Mobile layout
+* Tablet layout
+* Navigation
+* Product filtering
+* Product details
+* Wishlist
+* WhatsApp links
+* Product images
+* Sold-out products
+* Coming-soon products
+* Responsive product grid
+* Image loading
+* No console errors
+* No broken images
+* No broken routes
+* Accessibility basics
+* SEO metadata
+* Performance
+
+Do not stop after simply writing the code.
+
+Actually run the application and inspect the result.
+
+---
+
+# 34. DESIGN QUALITY BAR
+
+The final result should NOT look like:
+
+"Developer-created product catalogue"
+
+It should look like:
+
+**"A real modern fashion brand website."**
+
+Prioritize:
+
+1. Product photography
+2. Visual hierarchy
+3. Typography
+4. Spacing
+5. Mobile experience
+6. Navigation
+7. Product discovery
+8. WhatsApp conversion
+9. Performance
+10. Accessibility
+
+The website should feel modern, elegant, clean and trustworthy.
+
+---
+
+## FINAL INSTRUCTION
+
+Start by inspecting my existing project and all available assets.
+
+Do not immediately start coding.
+
+First understand the current implementation and assets, then determine the best modernization approach.
+
+After that, implement the redesign directly in the existing project while preserving useful existing functionality.
+
+Do not turn this into a conventional e-commerce website.
+
+Build **Zela as a modern fashion catalogue + WhatsApp shopping experience**.

@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "office-wear",
+    "name": "Office Wear",
+    "description": "Polished pieces for workdays.",
+    "seoTitle": "Women's Office Wear | Zela Sri Lanka",
+    "seoDescription": "Shop Zela women's office wear — polished blouses and tops made in Sri Lanka. Order via WhatsApp.",
+    "image": "/images/item6/1.webp"
+  },
+  {
+    "slug": "casual-wear",
+    "name": "Casual Wear",
+    "description": "Easy styles for every day.",
+    "seoTitle": "Women's Casual Wear | Zela Sri Lanka",
+    "seoDescription": "Shop Zela women's casual wear — easy floral tops, kaftans and dresses. Made in Sri Lanka.",
+    "image": "/images/item3/1.webp"
+  },
+  {
+    "slug": "tops",
+    "name": "Tops",
+    "description": "Tops for office and weekend.",
+    "seoTitle": "Women's Tops | Zela Sri Lanka",
+    "seoDescription": "Browse Zela women's tops for office and everyday wear. Order via WhatsApp.",
+    "image": "/images/item4/1.webp"
+  },
+  {
+    "slug": "blouses",
+    "name": "Blouses",
+    "description": "Wrap, floral and gingham blouses.",
+    "seoTitle": "Women's Blouses | Zela Sri Lanka",
+    "seoDescription": "Browse Zela women's blouses — wrap, floral and gingham styles. Made in Sri Lanka.",
+    "image": "/images/item1/1.webp"
+  },
+  {
+    "slug": "dresses",
+    "name": "Dresses",
+    "description": "Dresses and kaftan frocks.",
+    "seoTitle": "Women's Dresses | Zela Sri Lanka",
+    "seoDescription": "Browse Zela dresses and kaftan frocks for casual and office days. Order via WhatsApp.",
+    "image": "/images/item7/1.webp"
+  }
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "item7",
+    "slug": "magenta-v-neck-midi-dress",
+    "name": "Magenta V-Neck Midi Dress",
+    "price": 1690,
+    "currency": "LKR",
+    "color": "Magenta",
+    "material": "Premium fabric (details on WhatsApp)",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item7/1.webp",
+      "/images/item7/2.webp",
+      "/images/item7/3.webp",
+      "/images/item7/4.webp",
+      "/images/item7/5.webp"
+    ],
+    "categories": [
+      "casual-wear",
+      "office-wear",
+      "dresses"
+    ],
+    "status": "available",
+    "isNewArrival": true,
+    "featuredLabel": "New",
+    "description": "A magenta midi dress with a V-neck, short sleeves and a small hem slit. Easy to wear for the office or an evening out.",
+    "seoTitle": "Magenta V-Neck Midi Dress | Zela Sri Lanka",
+    "seoDescription": "Magenta V-neck midi dress for office and casual wear. A Zela new arrival, made in Sri Lanka. Order via WhatsApp.",
+    "alt": "Zela women's magenta V-neck midi dress"
+  },
+  {
+    "id": "item6",
+    "slug": "navy-eyelet-peplum-top",
+    "name": "Navy Eyelet Peplum Top",
+    "price": 1590,
+    "currency": "LKR",
+    "color": "Navy",
+    "material": "Premium fabric (details on WhatsApp)",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item6/1.webp",
+      "/images/item6/2.webp",
+      "/images/item6/3.webp",
+      "/images/item6/4.webp",
+      "/images/item6/5.webp"
+    ],
+    "categories": [
+      "office-wear",
+      "tops"
+    ],
+    "status": "available",
+    "isNewArrival": true,
+    "featuredLabel": "New",
+    "description": "A navy sleeveless peplum top with a round neckline and floral eyelet detailing along the hem. Styled for office and everyday wear.",
+    "seoTitle": "Navy Eyelet Peplum Top | Zela Sri Lanka",
+    "seoDescription": "Navy sleeveless peplum top with floral eyelet detailing. Women's office wear by Zela, Sri Lanka. Order via WhatsApp.",
+    "alt": "Zela women's navy eyelet peplum top"
+  },
+  {
+    "id": "item5",
+    "slug": "rose-print-kaftan-frock",
+    "name": "Rose Print Kaftan Frock",
+    "price": 1600,
+    "currency": "LKR",
+    "color": "Blush pink",
+    "material": "Glass Printed Material",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item5/1.webp",
+      "/images/item5/2.webp",
+      "/images/item5/3.webp",
+      "/images/item5/4.webp",
+      "/images/item5/5.webp"
+    ],
+    "categories": [
+      "casual-wear",
+      "dresses"
+    ],
+    "status": "available",
+    "featuredLabel": "Best pick",
+    "description": "A blush rose-print kaftan frock with a V-neck, wide sleeves and an easy gathered waist. Light enough for warm Sri Lankan days.",
+    "seoTitle": "Rose Print Kaftan Frock | Zela Sri Lanka",
+    "seoDescription": "Blush rose-print kaftan frock in glass printed material. Women's casual wear by Zela, Sri Lanka. Order via WhatsApp.",
+    "alt": "Zela women's blush rose print kaftan frock"
+  },
+  {
+    "id": "item4",
+    "slug": "pink-puff-sleeve-fitted-top",
+    "name": "Pink Puff Sleeve Fitted Top",
+    "price": 1500,
+    "currency": "LKR",
+    "color": "Pink gingham",
+    "material": "Polly Cotton (Soft & Comfortable)",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item4/1.webp",
+      "/images/item4/2.webp",
+      "/images/item4/3.webp",
+      "/images/item4/4.webp",
+      "/images/item4/5.webp"
+    ],
+    "categories": [
+      "office-wear",
+      "casual-wear",
+      "tops",
+      "blouses"
+    ],
+    "status": "available",
+    "featuredLabel": "Best pick",
+    "description": "A pink-and-white gingham fitted top with a square neckline and short puff sleeves. Soft polly cotton for office and casual days.",
+    "seoTitle": "Pink Puff Sleeve Fitted Top | Zela Sri Lanka",
+    "seoDescription": "Pink gingham puff-sleeve fitted top in polly cotton. Women's office and casual wear by Zela, Sri Lanka. Order via WhatsApp.",
+    "alt": "Zela women's pink gingham puff sleeve fitted top"
+  },
+  {
+    "id": "item3",
+    "slug": "ivory-floral-relaxed-top",
+    "name": "Ivory Floral Relaxed Top",
+    "price": 1500,
+    "currency": "LKR",
+    "color": "Ivory / yellow floral",
+    "material": "Glass Printed Material",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item3/1.webp",
+      "/images/item3/2.webp",
+      "/images/item3/3.webp",
+      "/images/item3/4.webp",
+      "/images/item3/5.webp",
+      "/images/item3/6.webp"
+    ],
+    "categories": [
+      "casual-wear",
+      "tops",
+      "blouses"
+    ],
+    "status": "available",
+    "description": "An ivory relaxed top with a yellow floral print, V-neck, smocked waist and wide sleeves. An easy piece for everyday wear.",
+    "seoTitle": "Ivory Floral Relaxed Top | Zela Sri Lanka",
+    "seoDescription": "Ivory floral relaxed blouse with a smocked waist. Glass printed women's casual wear by Zela, Sri Lanka. Order via WhatsApp.",
+    "alt": "Zela women's ivory floral relaxed blouse"
+  },
+  {
+    "id": "item2",
+    "slug": "black-mustard-mandala-top",
+    "name": "Black Mustard Mandala Top",
+    "price": 1450,
+    "currency": "LKR",
+    "color": "Black / mustard",
+    "material": "Italian Crush",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item2/1.webp",
+      "/images/item2/2.webp",
+      "/images/item2/3.webp",
+      "/images/item2/4.webp"
+    ],
+    "categories": [
+      "office-wear",
+      "casual-wear",
+      "tops",
+      "blouses"
+    ],
+    "status": "sold-out",
+    "description": "A short-sleeve V-neck top with a black and mustard mandala print in Italian Crush. Currently sold out — you can still view the piece.",
+    "seoTitle": "Black Mustard Mandala Top | Zela Sri Lanka",
+    "seoDescription": "Black and mustard mandala print top in Italian Crush. Women's office and casual wear by Zela, Sri Lanka. Currently sold out.",
+    "alt": "Zela women's black mustard mandala print top"
+  },
+  {
+    "id": "item1",
+    "slug": "navy-geometric-wrap-top",
+    "name": "Navy Geometric Wrap Top",
+    "price": 1490,
+    "currency": "LKR",
+    "color": "Navy / mustard",
+    "material": "Italian Crush",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "/images/item1/1.webp",
+      "/images/item1/2.webp",
+      "/images/item1/3.webp",
+      "/images/item1/4.webp"
+    ],
+    "categories": [
+      "office-wear",
+      "casual-wear",
+      "tops",
+      "blouses"
+    ],
+    "status": "sold-out",
+    "description": "A navy wrap-style blouse with a mustard and white geometric print in Italian Crush. Currently sold out — you can still view the piece.",
+    "seoTitle": "Navy Geometric Wrap Top | Zela Sri Lanka",
+    "seoDescription": "Navy geometric wrap blouse in Italian Crush. Women's office and casual wear by Zela, Sri Lanka. Currently sold out.",
+    "alt": "Zela women's navy geometric wrap blouse"
+  }
+]
