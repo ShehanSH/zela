@@ -96,11 +96,14 @@ export default async function handler(req, res) {
   }
 
   let product = null;
+  let lookupFailed = false;
   try {
     product = slug ? await getProductBySlug(slug) : null;
   } catch (error) {
-    // A Firestore hiccup should not take the page down — fall through and let
-    // the app render client-side with the default meta tags.
+    // A Firestore hiccup must not turn a real product into a 404, which would
+    // drop the page out of search results. Serve the app shell instead and let
+    // the client render from live or bundled data.
+    lookupFailed = true;
     console.error("product-meta lookup failed", error);
   }
 
@@ -108,7 +111,7 @@ export default async function handler(req, res) {
 
   if (!product) {
     res.setHeader("Cache-Control", "public, s-maxage=60");
-    res.statusCode = 404;
+    res.statusCode = lookupFailed ? 200 : 404;
     return res.end(html);
   }
 

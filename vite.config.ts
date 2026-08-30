@@ -80,7 +80,23 @@ function seoStaticPlugin(): Plugin {
           title: "Your Cart | Zela",
           description: "Review your selected Zela pieces, then send your order on WhatsApp.",
         },
+        {
+          path: "/about",
+          title: "About Zela | Women's Clothing Made in Sri Lanka",
+          description:
+            "Zela designs women's office and casual wear for real days. All clothes are made in Sri Lanka, with island-wide delivery.",
+          image: "/images/item3/1.webp",
+        },
+        {
+          path: "/admin",
+          title: "Zela Admin",
+          description: "Product dashboard for Zela staff.",
+        },
       ];
+
+      // Every client route needs an entry above, otherwise it 404s in
+      // production: Vercel serves files from disk and there is no catch-all
+      // fallback, which is what keeps unknown URLs returning a real 404.
 
       for (const collection of collections) {
         routes.push({
