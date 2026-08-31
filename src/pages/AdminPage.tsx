@@ -37,11 +37,14 @@ type Draft = {
   slug: string;
   name: string;
   price: string;
-  salePrice: string;
+  /** Percentage off, as typed. Blank means no offer. */
+  offerPercent: string;
   offerLabel: string;
   color: string;
   material: string;
   sizes: string[];
+  /** Size to price, as typed. Blank means the size costs the normal price. */
+  sizePrices: Record<string, string>;
   images: string[];
   categories: ProductCategory[];
   status: ProductStatus;
@@ -59,11 +62,12 @@ function emptyDraft(): Draft {
     slug: "",
     name: "",
     price: "",
-    salePrice: "",
+    offerPercent: "",
     offerLabel: "",
     color: "",
     material: "",
     sizes: [...allSizes],
+    sizePrices: {},
     images: [],
     categories: [],
     status: "available",
@@ -82,11 +86,21 @@ function toDraft(product: Product): Draft {
     slug: product.slug,
     name: product.name,
     price: product.price != null ? String(product.price) : "",
-    salePrice: product.salePrice != null ? String(product.salePrice) : "",
+    // Products saved before offers were a percentage only have a sale price,
+    // so work the percentage back out for the form.
+    offerPercent:
+      product.offerPercent != null
+        ? String(product.offerPercent)
+        : product.price && product.salePrice && product.salePrice < product.price
+          ? String(Math.round(((product.price - product.salePrice) / product.price) * 100))
+          : "",
     offerLabel: product.offerLabel ?? "",
     color: product.color ?? "",
     material: product.material ?? "",
     sizes: product.sizes ?? [],
+    sizePrices: Object.fromEntries(
+      Object.entries(product.sizePrices ?? {}).map(([size, amount]) => [size, String(amount)]),
+    ),
     images: product.images ?? [],
     categories: product.categories ?? [],
     status: product.status,
@@ -105,6 +119,19 @@ function slugify(value: string) {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+function moveImage(images: string[], from: number, to: number) {
+  if (to < 0 || to >= images.length || from === to) return images;
+  const next = [...images];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+function setMainImage(images: string[], index: number) {
+  if (index <= 0 || index >= images.length) return images;
+  return moveImage(images, index, 0);
 }
 
 export function AdminPage() {
@@ -220,6 +247,28 @@ function Dashboard({ user }: { user: User }) {
   const isEditing = Boolean(draft.id);
   const slug = useMemo(() => draft.slug || slugify(draft.name), [draft.slug, draft.name]);
 
+  // Shows what each size will actually cost, so the discount never has to be
+  // worked out by hand before saving.
+  const pricePreview = useMemo(() => {
+    const base = Number(draft.price);
+    if (!draft.price.trim() || !Number.isFinite(base) || base <= 0) return null;
+
+    const percent = Number(draft.offerPercent);
+    const ratio =
+      draft.offerPercent.trim() && Number.isFinite(percent) && percent > 0 && percent < 100 ? percent / 100 : 0;
+
+    const rows = allSizes
+      .filter((size) => draft.sizes.includes(size))
+      .map((size) => {
+        const typed = draft.sizePrices[size]?.trim();
+        const typedAmount = Number(typed);
+        const normal = typed && Number.isFinite(typedAmount) && typedAmount > 0 ? typedAmount : base;
+        return { size, normal, now: Math.round(normal * (1 - ratio)) };
+      });
+
+    return { ratio, rows };
+  }, [draft.price, draft.offerPercent, draft.sizes, draft.sizePrices]);
+
   useEffect(() => {
     const db = getDb();
     if (!db) return;
@@ -292,10 +341,39 @@ function Dashboard({ user }: { user: User }) {
     if (clash) return setMessage({ kind: "error", text: `Another product already uses the address "${slug}".` });
 
     const price = draft.price ? Number(draft.price) : null;
-    const salePrice = draft.salePrice ? Number(draft.salePrice) : null;
-    if (salePrice != null && price != null && salePrice >= price) {
-      return setMessage({ kind: "error", text: "Offer price must be lower than the normal price." });
+
+    const typedPercent = draft.offerPercent.trim();
+    const offerPercent = typedPercent ? Number(typedPercent) : null;
+    if (offerPercent != null && (!Number.isFinite(offerPercent) || offerPercent <= 0 || offerPercent >= 100)) {
+      return setMessage({ kind: "error", text: "Discount must be between 1 and 99 percent." });
     }
+    if (offerPercent != null && price == null) {
+      return setMessage({ kind: "error", text: "Set the normal price before adding a discount." });
+    }
+
+    // Only sizes priced differently are stored, so most products save nothing
+    // here and behave exactly as before.
+    const sizePrices: Record<string, number> = {};
+    for (const size of draft.sizes) {
+      const typed = draft.sizePrices[size]?.trim();
+      if (!typed) continue;
+
+      const amount = Number(typed);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return setMessage({ kind: "error", text: `The price for size ${size} is not a valid amount.` });
+      }
+      if (amount !== price) sizePrices[size] = amount;
+    }
+
+    const hasSizePrices = Object.keys(sizePrices).length > 0;
+    if (hasSizePrices && price == null) {
+      return setMessage({ kind: "error", text: "Set the normal price before giving a size its own price." });
+    }
+
+    // Stored so older code and the sitemap keep working; each size's own
+    // reduced price is worked out from the percentage when it is displayed.
+    const salePrice =
+      offerPercent != null && price != null ? Math.round(price * (1 - offerPercent / 100)) : null;
 
     const id = draft.id || `${slug}-${Date.now().toString(36)}`;
     const existing = list.find((item) => item.id === draft.id);
@@ -304,6 +382,8 @@ function Dashboard({ user }: { user: User }) {
       slug,
       name: draft.name.trim(),
       price,
+      sizePrices: hasSizePrices ? sizePrices : null,
+      offerPercent,
       salePrice,
       offerLabel: draft.offerLabel.trim() || null,
       currency: "LKR",
@@ -468,12 +548,13 @@ function Dashboard({ user }: { user: User }) {
             <legend>Offer</legend>
             <div className="admin-row">
               <label>
-                <span>Offer price (Rs.)</span>
+                <span>Discount (% off)</span>
                 <input
                   type="number"
                   min="0"
-                  value={draft.salePrice}
-                  onChange={(event) => update("salePrice", event.target.value)}
+                  max="99"
+                  value={draft.offerPercent}
+                  onChange={(event) => update("offerPercent", event.target.value)}
                   placeholder="Leave empty for no offer"
                 />
               </label>
@@ -482,14 +563,31 @@ function Dashboard({ user }: { user: User }) {
                 <input
                   value={draft.offerLabel}
                   onChange={(event) => update("offerLabel", event.target.value)}
-                  placeholder="Auto, e.g. 20% OFF"
+                  placeholder={draft.offerPercent.trim() ? `Auto: ${draft.offerPercent}% OFF` : "Auto, e.g. 20% OFF"}
                 />
               </label>
             </div>
             <p className="admin-hint">
-              Set an offer price and the product shows the old price crossed out, plus a badge, and appears in the
-              Offers section.
+              The discount comes off every size, including any size with its own price. The product then shows the old
+              price crossed out and appears in the Offers section.
             </p>
+            {pricePreview?.rows.length ? (
+              <ul className="admin-price-preview">
+                {pricePreview.rows.map((row) => (
+                  <li key={row.size}>
+                    <strong>{row.size}</strong>
+                    {pricePreview.ratio > 0 ? (
+                      <>
+                        <span>Rs. {row.now.toLocaleString("en-LK")}</span>
+                        <s>Rs. {row.normal.toLocaleString("en-LK")}</s>
+                      </>
+                    ) : (
+                      <span>Rs. {row.normal.toLocaleString("en-LK")}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </fieldset>
 
           <fieldset>
@@ -522,6 +620,34 @@ function Dashboard({ user }: { user: User }) {
                 </label>
               ))}
             </div>
+
+            {draft.sizes.length ? (
+              <>
+                <p className="admin-hint">
+                  Costs more in a certain size? Type that size's price below. Leave a size blank and it costs the
+                  normal price
+                  {draft.price ? ` of Rs. ${draft.price}` : ""}.
+                </p>
+                <div className="admin-size-prices">
+                  {allSizes
+                    .filter((size) => draft.sizes.includes(size))
+                    .map((size) => (
+                      <label key={size} className="admin-size-price">
+                        <span>{size}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={draft.sizePrices[size] ?? ""}
+                          onChange={(event) =>
+                            update("sizePrices", { ...draft.sizePrices, [size]: event.target.value })
+                          }
+                          placeholder={draft.price ? `Same (${draft.price})` : "Same"}
+                        />
+                      </label>
+                    ))}
+                </div>
+              </>
+            ) : null}
           </fieldset>
 
           <label>
@@ -559,22 +685,42 @@ function Dashboard({ user }: { user: User }) {
               onChange={(event) => handleUpload(event.target.files)}
             />
             <p className="admin-hint">
-              Photos are shrunk and converted to WebP on this device, then stored online. The first image is used on
-              product cards.
+              Photos are shrunk and converted to WebP on this device, then stored online. Use the arrows to change the
+              order — image 1 is the main photo on product cards and the first image customers see.
             </p>
             {draft.images.length ? (
               <ul className="admin-thumbs">
                 {draft.images.map((image, index) => (
-                  <li key={image}>
+                  <li key={`${image}-${index}`}>
+                    <span className="admin-thumb-order">{index + 1}</span>
                     <img src={image} alt="" />
+                    <div className="admin-thumb-actions">
+                      <button
+                        type="button"
+                        aria-label={`Move image ${index + 1} earlier`}
+                        disabled={index === 0}
+                        onClick={() => update("images", moveImage(draft.images, index, index - 1))}
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Move image ${index + 1} later`}
+                        disabled={index === draft.images.length - 1}
+                        onClick={() => update("images", moveImage(draft.images, index, index + 1))}
+                      >
+                        →
+                      </button>
+                    </div>
+                    {index !== 0 ? (
+                      <button type="button" className="admin-thumb-main" onClick={() => update("images", setMainImage(draft.images, index))}>
+                        Set main
+                      </button>
+                    ) : null}
                     <button
                       type="button"
-                      onClick={() =>
-                        update(
-                          "images",
-                          draft.images.filter((item) => item !== image),
-                        )
-                      }
+                      className="admin-thumb-remove"
+                      onClick={() => update("images", draft.images.filter((_, itemIndex) => itemIndex !== index))}
                     >
                       Remove
                     </button>
@@ -638,7 +784,13 @@ function Dashboard({ user }: { user: User }) {
                 <div>
                   <strong>{product.name}</strong>
                   <span>
-                    {product.salePrice ? `Rs. ${product.salePrice} (offer)` : product.price ? `Rs. ${product.price}` : "No price"}
+                    {product.price ? `Rs. ${product.price}` : "No price"}
+                    {product.offerPercent ? ` · ${product.offerPercent}% off` : ""}
+                    {product.sizePrices && Object.keys(product.sizePrices).length
+                      ? ` · ${Object.entries(product.sizePrices)
+                          .map(([size, amount]) => `${size} Rs. ${amount}`)
+                          .join(", ")}`
+                      : ""}
                     {" · "}
                     {product.status}
                   </span>

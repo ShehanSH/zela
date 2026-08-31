@@ -4,6 +4,7 @@ const statusFilters = [
   { to: "/collection", label: "All", match: "all" },
   { to: "/new-arrivals", label: "New Arrivals", match: "new" },
   { to: "/collection?status=available", label: "Available", match: "available" },
+  { to: "/offers", label: "Offers", match: "offers" },
   { to: "/coming-soon", label: "Coming Soon", match: "coming" },
   { to: "/collection?status=sold-out", label: "Sold Out", match: "sold" },
 ] as const;
@@ -23,6 +24,7 @@ export function FilterBar() {
 
   function isStatusActive(match: string) {
     if (match === "new") return location.pathname === "/new-arrivals";
+    if (match === "offers") return location.pathname === "/offers";
     if (match === "coming") return location.pathname === "/coming-soon";
     if (match === "available") return location.pathname === "/collection" && status === "available";
     if (match === "sold") return location.pathname === "/collection" && status === "sold-out";

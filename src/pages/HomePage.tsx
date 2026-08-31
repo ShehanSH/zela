@@ -1,11 +1,9 @@
 import { Link } from "react-router-dom";
-import { useCatalog } from "../data/catalog";
-import { comingSoon as pickComingSoon, featured as pickFeatured, newArrivals as pickNewArrivals, onOffer, soldOut as pickSoldOut } from "../data/queries";
 import { BRAND, SITE_URL, SOCIAL } from "../data/site";
+import { HomeCatalog } from "../components/HomeCatalog";
+import { MadeInNote } from "../components/MadeInNote";
 import { Seo } from "../components/Seo";
-import { ProductGrid } from "../components/ProductGrid";
-import { ProductGridSkeleton } from "../components/ProductGridSkeleton";
-import { SectionHeader } from "../components/SectionHeader";
+import { SocialLinks } from "../components/SocialLinks";
 import { WhatsAppIcon, WhatsAppLink } from "../components/WhatsAppLink";
 
 const categories = [
@@ -28,7 +26,7 @@ const categories = [
     icon: "dress",
   },
   {
-    to: "/new-arrivals",
+    to: "/#shop-new",
     name: "New Arrivals",
     text: "Fresh styles just for you.",
     icon: "spark",
@@ -36,13 +34,6 @@ const categories = [
 ];
 
 export function HomePage() {
-  const { products, loading } = useCatalog();
-  const newArrivals = pickNewArrivals(products);
-  const featured = pickFeatured(products);
-  const comingSoon = pickComingSoon(products);
-  const soldOut = pickSoldOut(products);
-  const offers = onOffer(products);
-
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -96,8 +87,8 @@ export function HomePage() {
               <WhatsAppIcon />
               Shop on WhatsApp
             </WhatsAppLink>
-            <Link className="btn btn-gold-outline" to="/collection">
-              Browse Collection
+            <Link className="btn btn-gold-outline" to="/#shop">
+              Browse collection
             </Link>
           </div>
         </div>
@@ -119,10 +110,10 @@ export function HomePage() {
           </div>
         </li>
         <li>
-          <BoxIcon />
+          <DeliveryIcon />
           <div>
-            <strong>Easy returns</strong>
-            <span>Hassle free returns</span>
+            <strong>Island delivery</strong>
+            <span>All island delivery available</span>
           </div>
         </li>
       </ul>
@@ -147,74 +138,25 @@ export function HomePage() {
         ))}
       </nav>
 
-      <section className="section" id="new-arrivals">
-        <SectionHeader
-          title="New Arrivals"
-          text="Fresh styles, made for every day."
-          actionTo="/new-arrivals"
-          actionLabel="View all arrivals"
-        />
-        {loading ? <ProductGridSkeleton count={4} /> : <ProductGrid products={newArrivals} eagerCount={2} />}
-      </section>
-
-      {offers.length ? (
-        <section className="section section-alt" id="offers">
-          <SectionHeader
-            title="Offers"
-            text="Reduced prices, while stocks last."
-            actionTo="/offers"
-            actionLabel="View all offers"
-          />
-          <ProductGrid products={offers} />
-        </section>
-      ) : null}
-
-      {featured.length ? (
-        <section className="section">
-          <SectionHeader title="Featured pieces" text="New and best picks from the current collection." />
-          <ProductGrid products={featured} />
-        </section>
-      ) : null}
-
-      <section className="section section-alt" id="coming-soon">
-        <SectionHeader
-          title="Coming Soon"
-          text="Something beautiful is on the way."
-          actionTo="/coming-soon"
-          actionLabel="See upcoming"
-        />
-        {comingSoon.length ? (
-          <ProductGrid products={comingSoon} />
-        ) : (
-          <p className="quiet-note">
-            New styles are in the making. Follow Zela on Instagram, Facebook and TikTok for launch updates.
-          </p>
-        )}
-      </section>
-
-      {soldOut.length ? (
-        <section className="section">
-          <SectionHeader title="Recently loved" text="Sold out for now — still worth a look." />
-          <ProductGrid products={soldOut} />
-        </section>
-      ) : null}
+      <HomeCatalog />
 
       <section className="brand-story" id="about">
         <p className="eyebrow">About Us</p>
         <h2>{BRAND.storyHeading}</h2>
         <p>{BRAND.story}</p>
-        <p className="quiet-note">
-          {BRAND.madeIn} {BRAND.delivery}
-        </p>
+        <MadeInNote />
       </section>
 
-      <section className="wa-cta" id="contact">
+      <section className="wa-cta contact-section" id="contact">
+        <p className="eyebrow">Contact</p>
         <h2>Found something you love?</h2>
         <p>Message us on WhatsApp and we'll help you with your order.</p>
         <WhatsAppLink className="btn btn-gold">
           <WhatsAppIcon />
           Chat with Zela on WhatsApp
         </WhatsAppLink>
+        <p className="contact-social-label">Or follow us on social media</p>
+        <SocialLinks />
       </section>
     </>
   );
@@ -238,11 +180,13 @@ function HangerIcon() {
   );
 }
 
-function BoxIcon() {
+function DeliveryIcon() {
   return (
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <path d="M4 8.5 12 5l8 3.5v10L12 22 4 18.5v-10Z" />
-      <path d="M12 12.5 20 9M12 12.5V22M12 12.5 4 9" />
+      <path d="M3 7h11v9H3z" />
+      <path d="M14 10h4l3 3v3h-7v-6Z" />
+      <circle cx="7" cy="18" r="1.8" />
+      <circle cx="17" cy="18" r="1.8" />
     </svg>
   );
 }

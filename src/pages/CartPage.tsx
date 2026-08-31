@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCatalog } from "../data/catalog";
-import { effectivePrice, findById } from "../data/queries";
+import { effectivePriceForSize, findById } from "../data/queries";
 import { useCart } from "../hooks/useCart";
 import { formatAmount } from "../utils/format";
 import { cartOrderMessage } from "../utils/whatsapp";
@@ -21,7 +21,7 @@ export function CartPage() {
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
   const total = entries.reduce((sum, { item, product }) => {
-    const price = effectivePrice(product);
+    const price = effectivePriceForSize(product, item.size);
     return price != null ? sum + price * item.quantity : sum;
   }, 0);
 
@@ -44,7 +44,7 @@ export function CartPage() {
         <>
           <ul className="cart-list">
             {entries.map(({ item, product }) => {
-              const price = effectivePrice(product);
+              const price = effectivePriceForSize(product, item.size);
               return (
                 <li key={`${item.productId}-${item.size ?? ""}`} className="cart-row">
                   <Link to={`/products/${product.slug}`} className="cart-thumb">

@@ -1,5 +1,5 @@
 import { SITE_URL, WHATSAPP_NUMBER } from "../data/site";
-import { effectivePrice } from "../data/queries";
+import { effectivePriceForSize } from "../data/queries";
 import { formatAmount } from "./format";
 import type { CartItem, Product } from "../types/product";
 
@@ -26,14 +26,14 @@ export function availabilityMessage(product: Product) {
  */
 export function cartOrderMessage(entries: { item: CartItem; product: Product }[]) {
   const lines = entries.map(({ item, product }, index) => {
-    const price = effectivePrice(product);
+    const price = effectivePriceForSize(product, item.size);
     const size = item.size ? ` · Size ${item.size}` : "";
     const amount = price != null ? ` · ${formatAmount(price * item.quantity, product.currency)}` : "";
     return `${index + 1}. ${product.name}${size} · Qty ${item.quantity}${amount}`;
   });
 
   const total = entries.reduce((sum, { item, product }) => {
-    const price = effectivePrice(product);
+    const price = effectivePriceForSize(product, item.size);
     return price != null ? sum + price * item.quantity : sum;
   }, 0);
 

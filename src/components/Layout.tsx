@@ -13,7 +13,8 @@ export function Layout() {
     const menu = document.getElementById("mobile-nav");
     if (menu) menu.classList.remove("is-open");
     if (location.hash) {
-      const target = document.querySelector(location.hash);
+      const id = location.hash === "#shop-new" ? "#shop" : location.hash;
+      const target = document.querySelector(id);
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
         return;

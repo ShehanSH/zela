@@ -118,6 +118,21 @@ export default async function handler(req, res) {
   const url = `${origin}/products/${product.slug}`;
   const price = product.salePrice && product.price && product.salePrice < product.price ? product.salePrice : product.price;
 
+  // Sizes may cost different amounts, and the offer percentage comes off each
+  // one. Mirrors `effectivePriceForSize` on the client.
+  const ratio =
+    product.offerPercent > 0 && product.offerPercent < 100
+      ? product.offerPercent / 100
+      : product.price && product.salePrice && product.salePrice < product.price
+        ? (product.price - product.salePrice) / product.price
+        : 0;
+  const sizeAmounts = (product.sizes?.length ? product.sizes : [undefined])
+    .map((size) => (size && product.sizePrices?.[size] != null ? product.sizePrices[size] : product.price))
+    .filter((amount) => amount != null)
+    .map((amount) => Math.round(amount * (1 - ratio)));
+  const lowPrice = sizeAmounts.length ? Math.min(...sizeAmounts) : null;
+  const highPrice = sizeAmounts.length ? Math.max(...sizeAmounts) : null;
+
   const meta = {
     title: product.seoTitle || `${product.name} | Zela Sri Lanka`,
     description:
@@ -139,15 +154,24 @@ export default async function handler(req, res) {
   };
 
   if (product.status !== "coming-soon" && price != null) {
-    jsonLd.offers = {
-      "@type": "Offer",
+    const common = {
       url,
       priceCurrency: product.currency || "LKR",
-      price,
       availability:
         product.status === "available" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
     };
+
+    jsonLd.offers =
+      lowPrice !== highPrice
+        ? {
+            ...common,
+            "@type": "AggregateOffer",
+            lowPrice,
+            highPrice,
+            offerCount: product.sizes?.length || 1,
+          }
+        : { ...common, "@type": "Offer", price };
   }
 
   const output = replaceMeta(html, meta).replace(

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useCatalog } from "../data/catalog";
 import { findById } from "../data/queries";
 import { useWishlist } from "../hooks/useWishlist";
-import { formatEffectivePrice } from "../utils/format";
+import { formatPriceSummary } from "../utils/format";
 import { EmptyState } from "../components/SectionHeader";
 import { Seo } from "../components/Seo";
 import { WhatsAppIcon, WhatsAppLink } from "../components/WhatsAppLink";
@@ -45,7 +45,7 @@ export function WishlistPage() {
                 <h2>
                   <Link to={`/products/${product.slug}`}>{product.name}</Link>
                 </h2>
-                {product.price != null ? <p>{formatEffectivePrice(product)}</p> : null}
+                {product.price != null ? <p>{formatPriceSummary(product)}</p> : null}
                 <div className="wishlist-actions">
                   {product.status === "available" ? (
                     <WhatsAppLink product={product} className="btn btn-whatsapp">

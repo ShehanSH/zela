@@ -1,11 +1,25 @@
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useCatalog } from "../data/catalog";
-import { effectivePrice, findBySlug, isOnOffer, offerBadge, related as pickRelated } from "../data/queries";
+import {
+  effectivePrice,
+  findBySlug,
+  hasMixedPrices,
+  isOnOffer,
+  offerBadge,
+  priceRange,
+  related as pickRelated,
+} from "../data/queries";
 import { SITE_URL } from "../data/site";
 import { useCart } from "../hooks/useCart";
 import { useToast } from "../hooks/useToast";
-import { formatAmount, formatPrice, schemaAvailability, statusLabel } from "../utils/format";
+import {
+  formatEffectiveSizePrice,
+  formatPriceSummary,
+  formatSizePrice,
+  schemaAvailability,
+  statusLabel,
+} from "../utils/format";
 import { availabilityMessage, productOrderMessage } from "../utils/whatsapp";
 import { Seo } from "../components/Seo";
 import { ProductGallery } from "../components/ProductGallery";
@@ -30,6 +44,10 @@ export function ProductPage() {
   const canOrder = product.status === "available";
   const path = `/products/${product.slug}`;
   const badge = offerBadge(product);
+  const mixedPrices = hasMixedPrices(product);
+  // Until a size is chosen there is no single price to show, so sizes that cost
+  // different amounts are summarised as "From Rs. X".
+  const showSummary = !size && mixedPrices;
 
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -44,14 +62,24 @@ export function ProductPage() {
   };
 
   if (product.status !== "coming-soon" && product.price != null) {
-    jsonLd.offers = {
-      "@type": "Offer",
+    const range = priceRange(product);
+    const common = {
       url: `${SITE_URL}${path}`,
       priceCurrency: product.currency || "LKR",
-      price: effectivePrice(product),
       availability: schemaAvailability(product.status),
       itemCondition: "https://schema.org/NewCondition",
     };
+
+    jsonLd.offers =
+      hasMixedPrices(product) && range
+        ? {
+            ...common,
+            "@type": "AggregateOffer",
+            lowPrice: range.min,
+            highPrice: range.max,
+            offerCount: product.sizes?.length ?? 1,
+          }
+        : { ...common, "@type": "Offer", price: effectivePrice(product) };
   }
 
   return (
@@ -74,15 +102,20 @@ export function ProductPage() {
             <WishlistButton productId={product.id} productName={product.name} className="wishlist-btn-lg" />
           </div>
           {product.price != null ? (
-            <p className="product-price">
-              {isOnOffer(product) ? (
+            <p className="product-price" aria-live="polite">
+              {showSummary ? (
                 <>
-                  <span className="price-now">{formatAmount(product.salePrice!, product.currency)}</span>
-                  <s className="price-was">{formatPrice(product)}</s>
+                  <span className="price-now">{formatPriceSummary(product)}</span>
+                  {badge ? <span className="offer-badge">{badge}</span> : null}
+                </>
+              ) : isOnOffer(product) ? (
+                <>
+                  <span className="price-now">{formatEffectiveSizePrice(product, size)}</span>
+                  <s className="price-was">{formatSizePrice(product, size)}</s>
                   {badge ? <span className="offer-badge">{badge}</span> : null}
                 </>
               ) : (
-                formatPrice(product)
+                formatSizePrice(product, size)
               )}
             </p>
           ) : null}
@@ -120,12 +153,16 @@ export function ProductPage() {
                     type="button"
                     className={`size-option${size === option ? " is-selected" : ""}`}
                     aria-pressed={size === option}
+                    // Screen readers otherwise hear only the letter, and would
+                    // miss that picking a size changes the price.
+                    aria-label={mixedPrices ? `${option}, ${formatEffectiveSizePrice(product, option)}` : undefined}
                     onClick={() => setSize(size === option ? undefined : option)}
                   >
                     {option}
                   </button>
                 ))}
               </div>
+              {mixedPrices ? <p className="size-price-note">Price changes with size.</p> : null}
             </div>
           ) : null}
 

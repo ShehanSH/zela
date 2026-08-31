@@ -47,7 +47,7 @@ export function ProductGallery({ product }: { product: Product }) {
               className={imageIndex === index ? "is-active" : ""}
               onClick={() => setIndex(imageIndex)}
             >
-              <img src={image} alt="" width={120} height={160} loading="lazy" decoding="async" />
+              <img src={image} alt="" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>

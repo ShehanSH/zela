@@ -46,18 +46,69 @@ export function related(products: Product[], product: Product, limit = 4) {
     .slice(0, limit);
 }
 
-export function isOnOffer(product: Product) {
-  return Boolean(product.salePrice && product.price && product.salePrice < product.price);
+/** Products saved before offers were a percentage carry only a sale price. */
+function ratioFromSalePrice(product: Product) {
+  const { price, salePrice } = product;
+  if (price && salePrice && salePrice < price) return (price - salePrice) / price;
+  return 0;
 }
 
-/** The price a customer actually pays. */
+/** How much the offer takes off, as a fraction: 0.2 means 20% off. */
+export function discountRatio(product: Product) {
+  const percent = product.offerPercent;
+  if (percent && percent > 0 && percent < 100) return percent / 100;
+  return ratioFromSalePrice(product);
+}
+
+export function isOnOffer(product: Product) {
+  return product.price != null && discountRatio(product) > 0;
+}
+
+/** The price a customer actually pays, before any size is chosen. */
 export function effectivePrice(product: Product) {
-  return isOnOffer(product) ? product.salePrice! : product.price;
+  return effectivePriceForSize(product);
+}
+
+/** The normal, pre-offer price of one size. Sizes without their own price cost `price`. */
+export function priceForSize(product: Product, size?: string) {
+  const own = size ? product.sizePrices?.[size] : undefined;
+  return own ?? product.price;
+}
+
+/**
+ * What a customer pays for one size. The offer percentage comes off whatever
+ * that size costs, so a dearer XL is reduced by the same percentage.
+ */
+export function effectivePriceForSize(product: Product, size?: string) {
+  const normal = priceForSize(product, size);
+  if (normal == null) return undefined;
+
+  const ratio = discountRatio(product);
+  return ratio > 0 ? Math.round(normal * (1 - ratio)) : normal;
+}
+
+/**
+ * The cheapest and dearest a product can be across its sizes. Used to show
+ * "From Rs. X" before the customer picks a size.
+ */
+export function priceRange(product: Product) {
+  const sizes = product.sizes?.length ? product.sizes : [undefined];
+  const prices = sizes
+    .map((size) => effectivePriceForSize(product, size))
+    .filter((price): price is number => price != null);
+
+  if (!prices.length) return null;
+  return { min: Math.min(...prices), max: Math.max(...prices) };
+}
+
+/** True when the sizes do not all cost the same. */
+export function hasMixedPrices(product: Product) {
+  const range = priceRange(product);
+  return Boolean(range && range.min !== range.max);
 }
 
 export function discountPercent(product: Product) {
-  if (!isOnOffer(product)) return 0;
-  return Math.round(((product.price! - product.salePrice!) / product.price!) * 100);
+  return Math.round(discountRatio(product) * 100);
 }
 
 export function offerBadge(product: Product) {

@@ -8,7 +8,6 @@ import { WhatsAppIcon, WhatsAppLink } from "./WhatsAppLink";
 const links = [
   { to: "/", label: "Home", end: true },
   { to: "/collection", label: "Collection" },
-  { to: "/new-arrivals", label: "Shop" },
   { to: "/about", label: "About Us" },
   { to: "/#contact", label: "Contact" },
 ];

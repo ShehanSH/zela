@@ -12,7 +12,22 @@ export interface Product {
   slug: string;
   name: string;
   price?: number;
-  /** When set and lower than `price`, the product is shown as an offer. */
+  /**
+   * Prices for sizes that cost more or less than `price`. Sizes left out cost
+   * `price`, so a product where every size costs the same has nothing here.
+   * Usually only XL is listed, e.g. `{ XL: 1890 }`.
+   */
+  sizePrices?: Record<string, number> | null;
+  /**
+   * The offer, as a percentage off, e.g. `20`. Set in the dashboard and applied
+   * to whichever price the size costs, so every size is reduced by the same
+   * percentage.
+   */
+  offerPercent?: number | null;
+  /**
+   * The reduced price of the base `price`, worked out from `offerPercent` when
+   * the product is saved. Older products set this directly.
+   */
   salePrice?: number;
   /** Short badge shown on offers, e.g. "20% OFF". Generated if left empty. */
   offerLabel?: string;

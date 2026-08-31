@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Product } from "../types/product";
-import { isOnOffer, offerBadge } from "../data/queries";
-import { formatAmount, formatPrice, statusLabel } from "../utils/format";
+import { hasMixedPrices, isOnOffer, offerBadge } from "../data/queries";
+import { formatEffectiveSizePrice, formatPrice, formatPriceSummary, statusLabel } from "../utils/format";
 import { ImageWithSkeleton } from "./ImageWithSkeleton";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsAppLink";
 import { WishlistButton } from "./WishlistButton";
@@ -15,6 +15,9 @@ export function ProductCard({
 }) {
   const muted = product.status !== "available";
   const badge = offerBadge(product);
+  // With different prices per size there is no single figure to show, and no
+  // meaningful "was" price either, so the card shows the cheapest size.
+  const mixedPrices = hasMixedPrices(product);
 
   return (
     <article className={`product-card ${muted ? "is-muted" : ""}`}>
@@ -38,9 +41,11 @@ export function ProductCard({
         </h3>
         {product.price != null ? (
           <p className="product-card-price">
-            {isOnOffer(product) ? (
+            {mixedPrices ? (
+              formatPriceSummary(product)
+            ) : isOnOffer(product) ? (
               <>
-                <span className="price-now">{formatAmount(product.salePrice!, product.currency)}</span>
+                <span className="price-now">{formatEffectiveSizePrice(product)}</span>
                 <s className="price-was">{formatPrice(product)}</s>
               </>
             ) : (
