@@ -166,7 +166,7 @@ export function Header() {
                 <li key={product.id}>
                   <Link to={`/products/${product.slug}`} onClick={() => setSearchOpen(false)}>
                     <img src={product.images[0]} alt="" />
-                    <span>{product.name}</span>
+                    <span className="product-name">{product.name}</span>
                   </Link>
                 </li>
               ))}
