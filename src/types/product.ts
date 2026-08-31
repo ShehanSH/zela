@@ -40,7 +40,7 @@ export interface Product {
   seoTitle?: string;
   seoDescription?: string;
   alt: string;
-  /** Higher numbers sort first. Set from the clock when a product is created. */
+  /** Higher numbers sort first. Set in the admin product list with ↑ ↓ or when a product is created. */
   displayOrder?: number;
 }
 

@@ -15,6 +15,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { getDb, getFirebaseAuth } from "../lib/firebase";
 import { isFirebaseConfigured } from "../lib/firebaseConfig";
@@ -618,6 +619,7 @@ function Dashboard({ user }: { user: User }) {
     const id = draft.id || `${slug}-${Date.now().toString(36)}`;
     const existing = list.find((item) => item.id === draft.id);
     const suggestedSeo = suggestedProductSeo(draft.name, draft.description);
+    const topOrder = list.reduce((max, item) => Math.max(max, item.displayOrder ?? 0), 0);
 
     const payload = {
       slug,
@@ -640,8 +642,8 @@ function Dashboard({ user }: { user: User }) {
       seoTitle: draft.seoTitle.trim() || suggestedSeo.seoTitle,
       seoDescription: draft.seoDescription.trim() || suggestedSeo.seoDescription,
       alt: draft.alt.trim() || suggestedSeo.alt,
-      // Newest first. Existing products keep the order they already had.
-      displayOrder: existing?.displayOrder ?? Date.now(),
+      // New products go to the top. Use the product list ↑ ↓ controls to change order later.
+      displayOrder: existing?.displayOrder ?? topOrder + 1000,
       updatedAt: serverTimestamp(),
     };
 
@@ -658,6 +660,41 @@ function Dashboard({ user }: { user: User }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function persistProductOrder(ordered: Product[], successText: string) {
+    const db = getDb();
+    if (!db) return;
+
+    setBusy(true);
+    try {
+      const base = Date.now();
+      const batch = writeBatch(db);
+      ordered.forEach((product, index) => {
+        batch.update(doc(db, "products", product.id), {
+          displayOrder: base - index * 1000,
+          updatedAt: serverTimestamp(),
+        });
+      });
+      await batch.commit();
+      setMessage({ kind: "ok", text: successText });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Could not save order" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleMoveProduct(index: number, direction: -1 | 1) {
+    const next = moveItem(list, index, index + direction);
+    if (next === list) return;
+    await persistProductOrder(next, "Product order updated on the website.");
+  }
+
+  async function handlePinProduct(index: number) {
+    if (index === 0) return;
+    const next = [list[index], ...list.filter((_, itemIndex) => itemIndex !== index)];
+    await persistProductOrder(next, `"${list[index].name}" is now first on the website.`);
   }
 
   async function handleDelete(product: Product) {
@@ -1176,9 +1213,14 @@ function Dashboard({ user }: { user: User }) {
 
         <section className="admin-list">
           <h2>Products ({list.length})</h2>
+          <p className="admin-hint">
+            Products at the top of this list appear first on the website — homepage, collection and shop filters.
+            Use ↑ ↓ to change order after adding images, or <strong>Top</strong> to pin one to the front.
+          </p>
           <ul>
-            {list.map((product) => (
+            {list.map((product, index) => (
               <li key={product.id}>
+                <span className="admin-list-order">{index + 1}</span>
                 <img src={product.images?.[0]} alt="" />
                 <div>
                   <strong>{product.name}</strong>
@@ -1195,6 +1237,27 @@ function Dashboard({ user }: { user: User }) {
                   </span>
                 </div>
                 <div className="admin-list-actions">
+                  <button
+                    type="button"
+                    aria-label={`Move ${product.name} earlier on the website`}
+                    disabled={index === 0 || busy}
+                    onClick={() => handleMoveProduct(index, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${product.name} later on the website`}
+                    disabled={index === list.length - 1 || busy}
+                    onClick={() => handleMoveProduct(index, 1)}
+                  >
+                    ↓
+                  </button>
+                  {index !== 0 ? (
+                    <button type="button" disabled={busy} onClick={() => handlePinProduct(index)}>
+                      Top
+                    </button>
+                  ) : null}
                   <button type="button" onClick={() => beginEditProduct(product)}>
                     Edit
                   </button>
