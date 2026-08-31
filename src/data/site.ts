@@ -16,7 +16,7 @@ export const WHATSAPP_NUMBER = "94743546774";
 export const SOCIAL = {
   instagram: "https://www.instagram.com/zelaonlinestore",
   facebook: "https://www.facebook.com/share/1AoemmbRtA/?mibextid=wwXIfr",
-  tiktok: "https://www.tiktok.com/@zelaonlinestore",
+  tiktok: "https://www.tiktok.com/@zelaonline",
 } as const;
 
 export const BRAND = {
