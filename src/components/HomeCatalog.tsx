@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCatalog } from "../data/catalog";
 import { collections } from "../data/collections";
 import {
@@ -95,6 +95,11 @@ export function HomeCatalog() {
             </button>
           ))}
         </div>
+        <p className="filters-size-guide">
+          <Link to="/size-guide" className="text-link">
+            Size guide
+          </Link>
+        </p>
       </div>
 
       {loading ? (

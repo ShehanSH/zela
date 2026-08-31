@@ -38,9 +38,14 @@ async function run() {
     await toWebp(bannerSrc, join(publicDir, "hero-banner-small.webp"), { width: 1100, quality: 80 });
   }
 
-  const sizeChart = join(sourceDir, "sizechart.png");
-  if (existsSync(sizeChart)) {
-    await toWebp(sizeChart, join(outDir, "sizechart.webp"), { width: 1600, quality: 82 });
+  const sizeChartCandidates = [
+    join(root, "newsizechart.jpeg"),
+    join(sourceDir, "sizechart.png"),
+  ];
+  for (const sizeChart of sizeChartCandidates) {
+    if (!existsSync(sizeChart)) continue;
+    await toWebp(sizeChart, join(outDir, "sizechart.webp"), { width: 1600, quality: 86 });
+    break;
   }
 
   const items = readdirSync(sourceDir).filter((name) => {

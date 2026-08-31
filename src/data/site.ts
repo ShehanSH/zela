@@ -31,9 +31,9 @@ export const SIZE_GUIDE = {
   note: "Measurements are in inches.",
   tagline: "Where confidence meets everyday elegance.",
   sizes: [
-    { size: "S", bust: "32", waist: "28", hip: "36", shoulder: "14" },
-    { size: "M", bust: "34", waist: "30", hip: "38", shoulder: "14" },
-    { size: "L", bust: "36", waist: "32", hip: "40", shoulder: "14.5" },
-    { size: "XL", bust: "38", waist: "34", hip: "42", shoulder: "15" },
+    { size: "S", bust: "32–34", waist: "28", hip: "36", shoulder: "14" },
+    { size: "M", bust: "34–36", waist: "30", hip: "38", shoulder: "14" },
+    { size: "L", bust: "36–38", waist: "32", hip: "40", shoulder: "14.5" },
+    { size: "XL", bust: "38–40", waist: "34", hip: "42", shoulder: "15" },
   ],
 } as const;

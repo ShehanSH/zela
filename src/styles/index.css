@@ -807,6 +807,12 @@ p {
   color: var(--bg);
 }
 
+.filters-size-guide {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
 .made-in-note {
   margin-top: 1.2rem;
 }

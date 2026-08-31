@@ -18,7 +18,14 @@ export function SizeGuidePage() {
       </header>
 
       <figure className="size-figure">
-        <img src="/images/sizechart.webp" alt="Zela size guide with bust, waist, hip and shoulder measurements in inches" />
+        <img
+          src="/images/sizechart.webp"
+          alt="Zela size guide chart with bust, waist, hip and shoulder measurements in inches for sizes S, M, L and XL"
+          width={1536}
+          height={1024}
+          loading="lazy"
+          decoding="async"
+        />
       </figure>
 
       <div className="table-wrap">

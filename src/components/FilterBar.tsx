@@ -1,4 +1,4 @@
-import { NavLink, useLocation, useSearchParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
 
 const statusFilters = [
   { to: "/collection", label: "All", match: "all" },
@@ -55,6 +55,11 @@ export function FilterBar() {
           </NavLink>
         ))}
       </div>
+      <p className="filters-size-guide">
+        <Link to="/size-guide" className="text-link">
+          Size guide
+        </Link>
+      </p>
     </div>
   );
 }
