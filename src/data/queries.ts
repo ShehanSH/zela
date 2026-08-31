@@ -1,4 +1,4 @@
-import type { Product, ProductCategory } from "../types/product";
+import type { Product } from "../types/product";
 
 export function findBySlug(products: Product[], slug: string) {
   return products.find((product) => product.slug === slug);
@@ -33,7 +33,7 @@ export function onOffer(products: Product[]) {
 }
 
 export function byCategory(products: Product[], slug: string) {
-  return products.filter((product) => product.categories.includes(slug as ProductCategory));
+  return products.filter((product) => product.categories.includes(slug));
 }
 
 export function related(products: Product[], product: Product, limit = 4) {

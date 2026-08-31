@@ -1,4 +1,5 @@
-import type { Product, Promo } from "../types/product";
+import { defaultCollections } from "../data/collections";
+import type { Collection, Product, Promo } from "../types/product";
 
 /**
  * Reads the catalogue over Firestore's REST API instead of the Firebase SDK.
@@ -72,4 +73,12 @@ export async function fetchPromo(signal?: AbortSignal): Promise<Promo | null> {
   if (!response.ok) return null;
   const document = (await response.json()) as { fields?: Record<string, FirestoreValue> };
   return decodeFields(document.fields ?? {}) as unknown as Promo;
+}
+
+export async function fetchCategories(signal?: AbortSignal): Promise<Collection[]> {
+  const response = await fetch(`${BASE}/settings/categories?key=${API_KEY}`, { signal });
+  if (!response.ok) return defaultCollections;
+  const document = (await response.json()) as { fields?: Record<string, FirestoreValue> };
+  const data = decodeFields(document.fields ?? {}) as { items?: Collection[] };
+  return Array.isArray(data.items) && data.items.length ? data.items : defaultCollections;
 }

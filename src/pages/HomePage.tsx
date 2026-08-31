@@ -1,39 +1,37 @@
 import { Link } from "react-router-dom";
 import { BRAND, SITE_URL, SOCIAL } from "../data/site";
+import { useCatalog } from "../data/catalog";
 import { HomeCatalog } from "../components/HomeCatalog";
 import { MadeInNote } from "../components/MadeInNote";
 import { Seo } from "../components/Seo";
 import { SocialLinks } from "../components/SocialLinks";
 import { WhatsAppIcon, WhatsAppLink } from "../components/WhatsAppLink";
 
-const categories = [
-  {
-    to: "/collections/tops",
-    name: "Tops",
-    text: "Stylish & comfortable everyday tops.",
-    icon: "top",
-  },
-  {
-    to: "/collections/blouses",
-    name: "Blouses",
-    text: "Elegant designs for every occasion.",
-    icon: "blouse",
-  },
-  {
-    to: "/collections/dresses",
-    name: "Dresses",
-    text: "Feel confident, look beautiful.",
-    icon: "dress",
-  },
-  {
-    to: "/#shop-new",
-    name: "New Arrivals",
-    text: "Fresh styles just for you.",
-    icon: "spark",
-  },
-];
+function iconForCategory(slug: string) {
+  if (slug.includes("blouse")) return "blouse";
+  if (slug.includes("dress")) return "dress";
+  if (slug.includes("top")) return "top";
+  return "top";
+}
 
 export function HomePage() {
+  const { categories } = useCatalog();
+
+  const stripCategories = [
+    ...categories.slice(0, 3).map((category) => ({
+      to: `/collections/${category.slug}`,
+      name: category.name,
+      text: category.description,
+      icon: iconForCategory(category.slug),
+    })),
+    {
+      to: "/#shop-new",
+      name: "New Arrivals",
+      text: "Fresh styles just for you.",
+      icon: "spark",
+    },
+  ];
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -119,7 +117,7 @@ export function HomePage() {
       </ul>
 
       <nav className="category-strip" aria-label="Shop by category">
-        {categories.map((category) => (
+        {stripCategories.map((category) => (
           <Link key={category.name} className="category-item" to={category.to}>
             <span className="category-icon" aria-hidden="true">
               {category.icon === "top" ? <TopIcon /> : null}

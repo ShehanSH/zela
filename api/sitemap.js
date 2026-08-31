@@ -1,4 +1,4 @@
-import { getAllProducts } from "../lib/server/firestore.mjs";
+import { getAllProducts, getCategories } from "../lib/server/firestore.mjs";
 
 const STATIC_PATHS = [
   "/",
@@ -6,11 +6,6 @@ const STATIC_PATHS = [
   "/new-arrivals",
   "/offers",
   "/coming-soon",
-  "/collections/office-wear",
-  "/collections/casual-wear",
-  "/collections/tops",
-  "/collections/blouses",
-  "/collections/dresses",
   "/size-guide",
   "/about",
 ];
@@ -21,14 +16,18 @@ export default async function handler(req, res) {
   const today = new Date().toISOString().slice(0, 10);
 
   let productPaths = [];
+  let categoryPaths = [];
   try {
-    const products = await getAllProducts();
+    const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
     productPaths = products.filter((product) => product.slug).map((product) => `/products/${product.slug}`);
+    categoryPaths = categories
+      .filter((category) => category.slug)
+      .map((category) => `/collections/${category.slug}`);
   } catch (error) {
-    console.error("sitemap product lookup failed", error);
+    console.error("sitemap lookup failed", error);
   }
 
-  const urls = [...STATIC_PATHS, ...productPaths]
+  const urls = [...STATIC_PATHS, ...categoryPaths, ...productPaths]
     .map(
       (path) =>
         `  <url><loc>${origin}${path}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${

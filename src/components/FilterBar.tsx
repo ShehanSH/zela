@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
+import { useCatalog } from "../data/catalog";
 
 const statusFilters = [
   { to: "/collection", label: "All", match: "all" },
@@ -9,15 +10,8 @@ const statusFilters = [
   { to: "/collection?status=sold-out", label: "Sold Out", match: "sold" },
 ] as const;
 
-const categoryFilters = [
-  { to: "/collections/office-wear", slug: "office-wear", label: "Office Wear" },
-  { to: "/collections/casual-wear", slug: "casual-wear", label: "Casual Wear" },
-  { to: "/collections/tops", slug: "tops", label: "Tops" },
-  { to: "/collections/blouses", slug: "blouses", label: "Blouses" },
-  { to: "/collections/dresses", slug: "dresses", label: "Dresses" },
-];
-
 export function FilterBar() {
+  const { categories } = useCatalog();
   const location = useLocation();
   const [params] = useSearchParams();
   const status = params.get("status");
@@ -45,13 +39,13 @@ export function FilterBar() {
         ))}
       </div>
       <div className="filter-row" aria-label="Category">
-        {categoryFilters.map((filter) => (
+        {categories.map((category) => (
           <NavLink
-            key={filter.slug}
-            to={filter.to}
+            key={category.slug}
+            to={`/collections/${category.slug}`}
             className={({ isActive }) => (isActive ? "is-active" : undefined)}
           >
-            {filter.label}
+            {category.name}
           </NavLink>
         ))}
       </div>

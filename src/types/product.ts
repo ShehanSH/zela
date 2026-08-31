@@ -1,11 +1,7 @@
 export type ProductStatus = "available" | "sold-out" | "coming-soon";
 
-export type ProductCategory =
-  | "office-wear"
-  | "casual-wear"
-  | "tops"
-  | "blouses"
-  | "dresses";
+/** Category slug stored on products, e.g. "office-wear". Managed in the admin dashboard. */
+export type ProductCategory = string;
 
 export interface Product {
   id: string;
@@ -49,12 +45,17 @@ export interface Product {
 }
 
 export interface Collection {
-  slug: ProductCategory;
+  slug: string;
   name: string;
   description: string;
   seoTitle: string;
   seoDescription: string;
   image: string;
+}
+
+/** Categories document at `settings/categories` in Firestore. */
+export interface CategoriesSetting {
+  items: Collection[];
 }
 
 /** Site-wide promotion banner, stored in Firestore at `settings/promo`. */

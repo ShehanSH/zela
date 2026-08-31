@@ -108,5 +108,8 @@ for (const [index, product] of products.entries()) {
 
 await setDoc(doc(db, "settings", "promo"), { enabled: false, text: "", link: "" }, { merge: true });
 
-console.log(`\nDone. ${products.length} products are now in Firestore.`);
+const categories = JSON.parse(readFileSync(join(root, "src", "data", "collections.json"), "utf8"));
+await setDoc(doc(db, "settings", "categories"), { items: categories }, { merge: true });
+
+console.log(`\nDone. ${products.length} products are now in Firestore. Categories seeded.`);
 process.exit(0);

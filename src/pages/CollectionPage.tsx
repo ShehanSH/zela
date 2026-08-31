@@ -1,5 +1,4 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { collections } from "../data/collections";
 import { useCatalog } from "../data/catalog";
 import { available, byCategory, comingSoon, newArrivals, onOffer, soldOut } from "../data/queries";
 import { FilterBar } from "../components/FilterBar";
@@ -15,10 +14,10 @@ export function CollectionPage({ mode = "all" }: { mode?: Mode }) {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const status = params.get("status");
-  const { products, loading } = useCatalog();
+  const { products, categories, loading } = useCatalog();
 
-  const collection = slug ? collections.find((item) => item.slug === slug) : undefined;
-  if (mode === "collection" && slug && !collection) {
+  const collection = slug ? categories.find((item) => item.slug === slug) : undefined;
+  if (mode === "collection" && slug && !loading && !collection) {
     return <NotFoundPage />;
   }
 

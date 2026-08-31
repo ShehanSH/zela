@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useCatalog } from "../data/catalog";
-import { collections } from "../data/collections";
 import {
   available,
   byCategory,
@@ -37,7 +36,7 @@ function filterByStatus(products: ReturnType<typeof useCatalog>["products"], sta
 }
 
 export function HomeCatalog() {
-  const { products, loading } = useCatalog();
+  const { products, categories, loading } = useCatalog();
   const location = useLocation();
   const [status, setStatus] = useState<StatusFilter>("all");
   const [category, setCategory] = useState<CategoryFilter>("all");
@@ -83,7 +82,7 @@ export function HomeCatalog() {
           >
             All categories
           </button>
-          {collections.map((entry) => (
+          {categories.map((entry) => (
             <button
               key={entry.slug}
               type="button"

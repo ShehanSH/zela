@@ -18,8 +18,8 @@ import {
 } from "firebase/firestore";
 import { getDb, getFirebaseAuth } from "../lib/firebase";
 import { isFirebaseConfigured } from "../lib/firebaseConfig";
-import { collections } from "../data/collections";
-import type { Product, ProductCategory, ProductStatus, Promo } from "../types/product";
+import { defaultCollections } from "../data/collections";
+import type { Collection, Product, ProductCategory, ProductStatus, Promo } from "../types/product";
 import { compressImage } from "../utils/image";
 import { Seo } from "../components/Seo";
 import "../styles/admin.css";
@@ -121,6 +121,36 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+type SeoTouched = { title: boolean; description: boolean; alt: boolean };
+
+function emptySeoTouched(): SeoTouched {
+  return { title: false, description: false, alt: false };
+}
+
+function suggestedProductSeo(name: string, description: string) {
+  const trimmed = name.trim();
+  return {
+    seoTitle: trimmed ? `${trimmed} | Zela Sri Lanka` : "",
+    seoDescription:
+      description.trim() ||
+      (trimmed
+        ? `${trimmed} by Zela — women's office and casual wear made in Sri Lanka. Order via WhatsApp.`
+        : ""),
+    alt: trimmed ? `Zela ${trimmed.toLowerCase()}` : "",
+  };
+}
+
+function seoTouchedFromProduct(product: Product): SeoTouched {
+  const suggested = suggestedProductSeo(product.name, product.description ?? "");
+  return {
+    title: Boolean(product.seoTitle?.trim() && product.seoTitle.trim() !== suggested.seoTitle),
+    description: Boolean(
+      product.seoDescription?.trim() && product.seoDescription.trim() !== suggested.seoDescription,
+    ),
+    alt: Boolean(product.alt?.trim() && product.alt.trim() !== suggested.alt),
+  };
+}
+
 function moveImage(images: string[], from: number, to: number) {
   if (to < 0 || to >= images.length || from === to) return images;
   const next = [...images];
@@ -132,6 +162,48 @@ function moveImage(images: string[], from: number, to: number) {
 function setMainImage(images: string[], index: number) {
   if (index <= 0 || index >= images.length) return images;
   return moveImage(images, index, 0);
+}
+
+type CategoryDraft = {
+  editingSlug: string | null;
+  name: string;
+  slug: string;
+  description: string;
+  seoTitle: string;
+  seoDescription: string;
+  image: string;
+};
+
+function emptyCategoryDraft(): CategoryDraft {
+  return {
+    editingSlug: null,
+    name: "",
+    slug: "",
+    description: "",
+    seoTitle: "",
+    seoDescription: "",
+    image: "",
+  };
+}
+
+function toCategoryDraft(category: Collection): CategoryDraft {
+  return {
+    editingSlug: category.slug,
+    name: category.name,
+    slug: category.slug,
+    description: category.description,
+    seoTitle: category.seoTitle,
+    seoDescription: category.seoDescription,
+    image: category.image,
+  };
+}
+
+function moveItem<T>(items: T[], from: number, to: number) {
+  if (to < 0 || to >= items.length || from === to) return items;
+  const next = [...items];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
 }
 
 export function AdminPage() {
@@ -238,14 +310,23 @@ function LoginScreen() {
 
 function Dashboard({ user }: { user: User }) {
   const [list, setList] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Collection[]>(defaultCollections);
+  const [categoryDraft, setCategoryDraft] = useState<CategoryDraft>(emptyCategoryDraft);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [promo, setPromo] = useState<Promo>({ enabled: false, text: "", link: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [seoTouched, setSeoTouched] = useState<SeoTouched>(emptySeoTouched);
   const fileRef = useRef<HTMLInputElement>(null);
+  const categoryFileRef = useRef<HTMLInputElement>(null);
 
   const isEditing = Boolean(draft.id);
+  const isEditingCategory = Boolean(categoryDraft.editingSlug);
   const slug = useMemo(() => draft.slug || slugify(draft.name), [draft.slug, draft.name]);
+  const categorySlug = useMemo(
+    () => categoryDraft.slug || slugify(categoryDraft.name),
+    [categoryDraft.slug, categoryDraft.name],
+  );
 
   // Shows what each size will actually cost, so the discount never has to be
   // worked out by hand before saving.
@@ -270,6 +351,47 @@ function Dashboard({ user }: { user: User }) {
   }, [draft.price, draft.offerPercent, draft.sizes, draft.sizePrices]);
 
   useEffect(() => {
+    const suggested = suggestedProductSeo(draft.name, draft.description);
+    setDraft((current) => {
+      const next = {
+        ...current,
+        seoTitle: seoTouched.title ? current.seoTitle : suggested.seoTitle,
+        seoDescription: seoTouched.description ? current.seoDescription : suggested.seoDescription,
+        alt: seoTouched.alt ? current.alt : suggested.alt,
+      };
+      if (
+        next.seoTitle === current.seoTitle &&
+        next.seoDescription === current.seoDescription &&
+        next.alt === current.alt
+      ) {
+        return current;
+      }
+      return next;
+    });
+  }, [draft.name, draft.description, seoTouched]);
+
+  function resetProductForm() {
+    setDraft(emptyDraft());
+    setSeoTouched(emptySeoTouched());
+  }
+
+  function beginEditProduct(product: Product) {
+    setDraft(toDraft(product));
+    setSeoTouched(seoTouchedFromProduct(product));
+  }
+
+  function resetSeoToAuto() {
+    const suggested = suggestedProductSeo(draft.name, draft.description);
+    setSeoTouched(emptySeoTouched());
+    setDraft((current) => ({
+      ...current,
+      seoTitle: suggested.seoTitle,
+      seoDescription: suggested.seoDescription,
+      alt: suggested.alt,
+    }));
+  }
+
+  useEffect(() => {
     const db = getDb();
     if (!db) return;
 
@@ -283,9 +405,17 @@ function Dashboard({ user }: { user: User }) {
       if (snapshot.exists()) setPromo(snapshot.data() as Promo);
     });
 
+    const unsubscribeCategories = onSnapshot(doc(db, "settings", "categories"), (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data() as { items?: Collection[] };
+        if (Array.isArray(data.items) && data.items.length) setCategories(data.items);
+      }
+    });
+
     return () => {
       unsubscribeProducts();
       unsubscribePromo();
+      unsubscribeCategories();
     };
   }, []);
 
@@ -295,6 +425,116 @@ function Dashboard({ user }: { user: User }) {
 
   function toggle<T>(values: T[], value: T) {
     return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+  }
+
+  function updateCategory<K extends keyof CategoryDraft>(key: K, value: CategoryDraft[K]) {
+    setCategoryDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  async function persistCategories(items: Collection[], successText: string) {
+    const db = getDb();
+    if (!db) return;
+
+    setBusy(true);
+    try {
+      await setDoc(doc(db, "settings", "categories"), { items });
+      setMessage({ kind: "ok", text: successText });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Could not save categories" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCategoryImageUpload(files: FileList | null) {
+    if (!files?.length) return;
+
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await user.getIdToken();
+      const file = files[0];
+      const { blob, filename } = await compressImage(file);
+      const response = await fetch(`/api/upload?filename=${encodeURIComponent(filename)}`, {
+        method: "POST",
+        headers: { "Content-Type": "image/webp", Authorization: `Bearer ${token}` },
+        body: blob,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Upload failed");
+      updateCategory("image", data.url);
+      setMessage({ kind: "ok", text: "Category image uploaded." });
+    } catch (error) {
+      setMessage({ kind: "error", text: error instanceof Error ? error.message : "Upload failed" });
+    } finally {
+      setBusy(false);
+      if (categoryFileRef.current) categoryFileRef.current.value = "";
+    }
+  }
+
+  async function handleSaveCategory(event: FormEvent) {
+    event.preventDefault();
+
+    if (!categoryDraft.name.trim()) {
+      return setMessage({ kind: "error", text: "Category name is required." });
+    }
+    if (!categorySlug) {
+      return setMessage({ kind: "error", text: "Category address could not be generated. Use letters or numbers in the name." });
+    }
+
+    const clash = categories.find(
+      (item) => item.slug === categorySlug && item.slug !== categoryDraft.editingSlug,
+    );
+    if (clash) {
+      return setMessage({ kind: "error", text: `Another category already uses the address "${categorySlug}".` });
+    }
+
+    const entry: Collection = {
+      slug: categorySlug,
+      name: categoryDraft.name.trim(),
+      description:
+        categoryDraft.description.trim() ||
+        `Browse Zela ${categoryDraft.name.trim().toLowerCase()} styles.`,
+      seoTitle: categoryDraft.seoTitle.trim() || `${categoryDraft.name.trim()} | Zela Sri Lanka`,
+      seoDescription:
+        categoryDraft.seoDescription.trim() ||
+        `Shop Zela ${categoryDraft.name.trim().toLowerCase()} — women's office and casual wear made in Sri Lanka. Order via WhatsApp.`,
+      image: categoryDraft.image.trim() || "/images/item4/1.webp",
+    };
+
+    const next = categoryDraft.editingSlug
+      ? categories.map((item) => (item.slug === categoryDraft.editingSlug ? entry : item))
+      : [...categories, entry];
+
+    await persistCategories(next, isEditingCategory ? "Category updated." : "Category added.");
+    setCategoryDraft(emptyCategoryDraft());
+  }
+
+  async function handleDeleteCategory(category: Collection) {
+    const usedBy = list.filter((product) => product.categories.includes(category.slug));
+    if (usedBy.length) {
+      const names = usedBy.slice(0, 3).map((product) => product.name).join(", ");
+      const more = usedBy.length > 3 ? ` and ${usedBy.length - 3} more` : "";
+      if (
+        !window.confirm(
+          `"${category.name}" is used by ${usedBy.length} product(s) (${names}${more}). Delete anyway? Products will keep the old category tag until you edit them.`,
+        )
+      ) {
+        return;
+      }
+    } else if (!window.confirm(`Delete "${category.name}"? This removes it from filters and navigation.`)) {
+      return;
+    }
+
+    const next = categories.filter((item) => item.slug !== category.slug);
+    await persistCategories(next, `Deleted ${category.name}.`);
+    if (categoryDraft.editingSlug === category.slug) setCategoryDraft(emptyCategoryDraft());
+  }
+
+  async function handleMoveCategory(index: number, direction: -1 | 1) {
+    const next = moveItem(categories, index, index + direction);
+    if (next === categories) return;
+    await persistCategories(next, "Category order updated.");
   }
 
   async function handleUpload(files: FileList | null) {
@@ -377,6 +617,7 @@ function Dashboard({ user }: { user: User }) {
 
     const id = draft.id || `${slug}-${Date.now().toString(36)}`;
     const existing = list.find((item) => item.id === draft.id);
+    const suggestedSeo = suggestedProductSeo(draft.name, draft.description);
 
     const payload = {
       slug,
@@ -396,12 +637,9 @@ function Dashboard({ user }: { user: User }) {
       isNewArrival: draft.isNewArrival,
       featuredLabel: draft.featuredLabel.trim() || null,
       description: draft.description.trim() || null,
-      seoTitle: draft.seoTitle.trim() || `${draft.name.trim()} | Zela Sri Lanka`,
-      seoDescription:
-        draft.seoDescription.trim() ||
-        draft.description.trim() ||
-        `${draft.name.trim()} by Zela — women's office and casual wear made in Sri Lanka. Order via WhatsApp.`,
-      alt: draft.alt.trim() || `Zela ${draft.name.trim().toLowerCase()}`,
+      seoTitle: draft.seoTitle.trim() || suggestedSeo.seoTitle,
+      seoDescription: draft.seoDescription.trim() || suggestedSeo.seoDescription,
+      alt: draft.alt.trim() || suggestedSeo.alt,
       // Newest first. Existing products keep the order they already had.
       displayOrder: existing?.displayOrder ?? Date.now(),
       updatedAt: serverTimestamp(),
@@ -410,7 +648,7 @@ function Dashboard({ user }: { user: User }) {
     setBusy(true);
     try {
       await setDoc(doc(db, "products", id), payload, { merge: true });
-      setDraft(emptyDraft());
+      resetProductForm();
       setMessage({
         kind: "ok",
         text: isEditing ? "Changes saved and live on the site." : "Product added and live on the site.",
@@ -430,7 +668,7 @@ function Dashboard({ user }: { user: User }) {
     setBusy(true);
     try {
       await deleteDoc(doc(db, "products", product.id));
-      if (draft.id === product.id) setDraft(emptyDraft());
+      if (draft.id === product.id) resetProductForm();
       setMessage({ kind: "ok", text: `Deleted ${product.name}.` });
     } catch (error) {
       setMessage({ kind: "error", text: error instanceof Error ? error.message : "Delete failed" });
@@ -501,6 +739,145 @@ function Dashboard({ user }: { user: User }) {
             Save
           </button>
         </div>
+      </section>
+
+      <section className="admin-categories">
+        <h2>Categories ({categories.length})</h2>
+        <p className="admin-hint">
+          Add, edit or remove shop categories. Changes appear in collection filters and navigation straight away.
+        </p>
+
+        {categories.length ? (
+          <ul className="admin-category-list">
+            {categories.map((category, index) => (
+              <li key={category.slug}>
+                <img src={category.image} alt="" />
+                <div>
+                  <strong>{category.name}</strong>
+                  <span>
+                    /collections/{category.slug}
+                    {list.some((product) => product.categories.includes(category.slug))
+                      ? ` · ${list.filter((product) => product.categories.includes(category.slug)).length} product(s)`
+                      : ""}
+                  </span>
+                </div>
+                <div className="admin-list-actions">
+                  <button
+                    type="button"
+                    aria-label={`Move ${category.name} earlier`}
+                    disabled={index === 0 || busy}
+                    onClick={() => handleMoveCategory(index, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Move ${category.name} later`}
+                    disabled={index === categories.length - 1 || busy}
+                    onClick={() => handleMoveCategory(index, 1)}
+                  >
+                    ↓
+                  </button>
+                  <button type="button" onClick={() => setCategoryDraft(toCategoryDraft(category))}>
+                    Edit
+                  </button>
+                  <button type="button" className="danger" onClick={() => handleDeleteCategory(category)}>
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="admin-hint">No categories yet. Add your first one below.</p>
+        )}
+
+        <form className="admin-category-form" onSubmit={handleSaveCategory}>
+          <h3>{isEditingCategory ? "Edit category" : "Add a category"}</h3>
+
+          <div className="admin-row">
+            <label>
+              <span>Name</span>
+              <input
+                value={categoryDraft.name}
+                onChange={(event) => updateCategory("name", event.target.value)}
+                placeholder="Office Wear"
+                required
+              />
+            </label>
+            <label>
+              <span>Page address</span>
+              <input
+                value={categoryDraft.slug}
+                onChange={(event) => updateCategory("slug", slugify(event.target.value))}
+                placeholder={categorySlug || "auto-from-name"}
+              />
+            </label>
+          </div>
+          <p className="admin-hint">
+            Collection page: <code>/collections/{categorySlug || "…"}</code>
+            {isEditingCategory ? " — changing the address creates a new URL; update product tags if needed." : ""}
+          </p>
+
+          <label>
+            <span>Short description</span>
+            <input
+              value={categoryDraft.description}
+              onChange={(event) => updateCategory("description", event.target.value)}
+              placeholder="Polished pieces for workdays."
+            />
+          </label>
+
+          <div className="admin-row">
+            <label>
+              <span>SEO title</span>
+              <input
+                value={categoryDraft.seoTitle}
+                onChange={(event) => updateCategory("seoTitle", event.target.value)}
+                placeholder="Auto from name"
+              />
+            </label>
+            <label>
+              <span>Cover image URL</span>
+              <input
+                value={categoryDraft.image}
+                onChange={(event) => updateCategory("image", event.target.value)}
+                placeholder="/images/item4/1.webp"
+              />
+            </label>
+          </div>
+
+          <label>
+            <span>SEO description</span>
+            <textarea
+              rows={2}
+              value={categoryDraft.seoDescription}
+              onChange={(event) => updateCategory("seoDescription", event.target.value)}
+              placeholder="Shown in Google and when the page is shared."
+            />
+          </label>
+
+          <div className="admin-category-image">
+            <input
+              ref={categoryFileRef}
+              type="file"
+              accept="image/*"
+              onChange={(event) => handleCategoryImageUpload(event.target.files)}
+            />
+            {categoryDraft.image ? <img src={categoryDraft.image} alt="" /> : null}
+          </div>
+
+          <div className="admin-actions">
+            <button type="submit" disabled={busy}>
+              {busy ? "Working…" : isEditingCategory ? "Save category" : "Add category"}
+            </button>
+            {isEditingCategory ? (
+              <button type="button" className="ghost" onClick={() => setCategoryDraft(emptyCategoryDraft())}>
+                Cancel
+              </button>
+            ) : null}
+          </div>
+        </form>
       </section>
 
       <div className="admin-body">
@@ -593,7 +970,7 @@ function Dashboard({ user }: { user: User }) {
           <fieldset>
             <legend>Categories</legend>
             <div className="admin-chips">
-              {collections.map((entry) => (
+              {categories.map((entry) => (
                 <label key={entry.slug} className="admin-chip">
                   <input
                     type="checkbox"
@@ -733,6 +1110,10 @@ function Dashboard({ user }: { user: User }) {
 
           <details className="admin-advanced">
             <summary>Extra options</summary>
+            <p className="admin-hint">
+              SEO fields below fill automatically from the product name and short description. Edit any field to
+              override it, or use reset to go back to auto.
+            </p>
             <label className="admin-chip">
               <input
                 type="checkbox"
@@ -747,20 +1128,38 @@ function Dashboard({ user }: { user: User }) {
             </label>
             <label>
               <span>Image alt text (accessibility & SEO)</span>
-              <input value={draft.alt} onChange={(event) => update("alt", event.target.value)} />
+              <input
+                value={draft.alt}
+                onChange={(event) => {
+                  setSeoTouched((current) => ({ ...current, alt: true }));
+                  update("alt", event.target.value);
+                }}
+              />
             </label>
             <label>
               <span>SEO title</span>
-              <input value={draft.seoTitle} onChange={(event) => update("seoTitle", event.target.value)} />
+              <input
+                value={draft.seoTitle}
+                onChange={(event) => {
+                  setSeoTouched((current) => ({ ...current, title: true }));
+                  update("seoTitle", event.target.value);
+                }}
+              />
             </label>
             <label>
               <span>SEO description</span>
               <textarea
                 rows={2}
                 value={draft.seoDescription}
-                onChange={(event) => update("seoDescription", event.target.value)}
+                onChange={(event) => {
+                  setSeoTouched((current) => ({ ...current, description: true }));
+                  update("seoDescription", event.target.value);
+                }}
               />
             </label>
+            <button type="button" className="ghost" onClick={resetSeoToAuto}>
+              Reset SEO to auto
+            </button>
           </details>
 
           <div className="admin-actions">
@@ -768,7 +1167,7 @@ function Dashboard({ user }: { user: User }) {
               {busy ? "Working…" : isEditing ? "Save changes" : "Add product"}
             </button>
             {isEditing ? (
-              <button type="button" className="ghost" onClick={() => setDraft(emptyDraft())}>
+              <button type="button" className="ghost" onClick={resetProductForm}>
                 Cancel
               </button>
             ) : null}
@@ -796,7 +1195,7 @@ function Dashboard({ user }: { user: User }) {
                   </span>
                 </div>
                 <div className="admin-list-actions">
-                  <button type="button" onClick={() => setDraft(toDraft(product))}>
+                  <button type="button" onClick={() => beginEditProduct(product)}>
                     Edit
                   </button>
                   <button type="button" className="danger" onClick={() => handleDelete(product)}>
