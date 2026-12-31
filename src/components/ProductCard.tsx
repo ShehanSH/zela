@@ -3,7 +3,6 @@ import type { Product } from "../types/product";
 import { hasMixedPrices, isOnOffer, offerBadge } from "../data/queries";
 import { formatEffectiveSizePrice, formatPrice, formatPriceSummary, statusLabel } from "../utils/format";
 import { ImageWithSkeleton } from "./ImageWithSkeleton";
-import { WhatsAppIcon, WhatsAppLink } from "./WhatsAppLink";
 import { WishlistButton } from "./WishlistButton";
 
 export function ProductCard({
@@ -33,6 +32,11 @@ export function ProductCard({
         </Link>
         <span className={`status-badge status-${product.status}`}>{statusLabel(product.status)}</span>
         {badge && !muted ? <span className="offer-badge offer-badge-corner">{badge}</span> : null}
+        {product.images.length > 1 ? (
+          <span className="photo-count" aria-hidden="true">
+            {product.images.length} photos
+          </span>
+        ) : null}
         <WishlistButton productId={product.id} productName={product.name} />
       </div>
       <div className="product-card-body">
@@ -56,14 +60,10 @@ export function ProductCard({
         {product.sizes?.length ? (
           <p className="product-card-meta">Sizes {product.sizes.join(" · ")}</p>
         ) : null}
-        {product.status === "available" ? (
-          <WhatsAppLink product={product} className="product-card-wa">
-            <WhatsAppIcon size={16} />
-            Order via WhatsApp
-          </WhatsAppLink>
-        ) : (
-          <p className="product-card-cta-static">{statusLabel(product.status)}</p>
-        )}
+        <Link to={`/products/${product.slug}`} className="product-card-view" aria-label={`View details of ${product.name}`}>
+          View details
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </article>
   );

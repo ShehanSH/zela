@@ -6,6 +6,7 @@ import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { PromoBanner } from "./PromoBanner";
 import { ToastViewport } from "./Toast";
 import { MobileTabBar } from "./MobileTabBar";
+import { Snowfall } from "./Snowfall";
 
 export function Layout() {
   const location = useLocation();
@@ -33,6 +34,7 @@ export function Layout() {
       <FloatingWhatsApp />
       <MobileTabBar />
       <ToastViewport />
+      <Snowfall />
     </>
   );
 }
