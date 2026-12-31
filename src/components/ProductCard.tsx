@@ -32,11 +32,6 @@ export function ProductCard({
         </Link>
         <span className={`status-badge status-${product.status}`}>{statusLabel(product.status)}</span>
         {badge && !muted ? <span className="offer-badge offer-badge-corner">{badge}</span> : null}
-        {product.images.length > 1 ? (
-          <span className="photo-count" aria-hidden="true">
-            {product.images.length} photos
-          </span>
-        ) : null}
         <WishlistButton productId={product.id} productName={product.name} />
       </div>
       <div className="product-card-body">

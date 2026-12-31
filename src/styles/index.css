@@ -712,20 +712,6 @@ p {
   color: #fff;
 }
 
-.photo-count {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  bottom: 8px;
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  background: rgba(43, 39, 35, 0.65);
-  color: #fff;
-  font-size: 0.68rem;
-  pointer-events: none;
-}
-
 .collection-grid {
   display: grid;
   gap: 0.75rem;
@@ -2179,4 +2165,25 @@ td {
     font-size: 0.72rem;
     letter-spacing: 0.03em;
   }
+}
+
+/* Sold out stands out as a solid red tag, on cards and on the product page. */
+.status-badge.status-sold-out,
+.eyebrow.eyebrow-sold-out {
+  background: #c62828;
+  color: #fff;
+  font-weight: 600;
+}
+
+.status-badge.status-sold-out {
+  font-size: 0.74rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.eyebrow.eyebrow-sold-out {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border-radius: 3px;
 }

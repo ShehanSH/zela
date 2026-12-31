@@ -99,7 +99,7 @@ export function ProductPage() {
       <div className="product-layout">
         <ProductGallery key={product.id} product={product} />
         <div className="product-details">
-          <p className="eyebrow">{statusLabel(product.status)}</p>
+          <p className={`eyebrow eyebrow-${product.status}`}>{statusLabel(product.status)}</p>
           <div className="product-title-row">
             <h1>{product.name}</h1>
             <WishlistButton productId={product.id} productName={product.name} className="wishlist-btn-lg" />
