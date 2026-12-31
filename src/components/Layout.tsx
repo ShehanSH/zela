@@ -5,13 +5,12 @@ import { Header } from "./Header";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { PromoBanner } from "./PromoBanner";
 import { ToastViewport } from "./Toast";
+import { MobileTabBar } from "./MobileTabBar";
 
 export function Layout() {
   const location = useLocation();
 
   useEffect(() => {
-    const menu = document.getElementById("mobile-nav");
-    if (menu) menu.classList.remove("is-open");
     if (location.hash) {
       const id = location.hash === "#shop-new" ? "#shop" : location.hash;
       const target = document.querySelector(id);
@@ -32,6 +31,7 @@ export function Layout() {
       </main>
       <Footer />
       <FloatingWhatsApp />
+      <MobileTabBar />
       <ToastViewport />
     </>
   );

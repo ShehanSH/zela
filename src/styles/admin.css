@@ -561,3 +561,62 @@
     gap: 2.5rem;
   }
 }
+
+@media (max-width: 699px) {
+  .admin-body,
+  .admin-categories {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-form,
+  .admin-list,
+  .admin-category-form,
+  .admin-form fieldset {
+    min-width: 0;
+  }
+
+  /* 16px stops iPhones zooming in when a field is tapped. */
+  .admin input,
+  .admin select,
+  .admin textarea {
+    font-size: 16px;
+    max-width: 100%;
+  }
+
+  .admin input:not([type="checkbox"]):not([type="radio"]),
+  .admin select,
+  .admin button,
+  .admin-link,
+  .admin-chip {
+    min-height: 44px;
+  }
+
+  .admin-head-actions {
+    width: 100%;
+  }
+
+  .admin-head-actions > * {
+    flex: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .admin-list-actions button {
+    flex: 1;
+  }
+
+  .admin-thumbs li,
+  .admin-thumbs img {
+    width: 130px;
+  }
+
+  .admin-thumbs img {
+    height: 173px;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useCatalog } from "../data/catalog";
 import {
@@ -34,6 +34,9 @@ export function ProductPage() {
   const cart = useCart();
   const toast = useToast();
   const [size, setSize] = useState<string | undefined>();
+
+  // A size picked on one product must not carry over to the next.
+  useEffect(() => setSize(undefined), [slug]);
 
   if (!slug) return <Navigate to="/collection" replace />;
 
@@ -94,7 +97,7 @@ export function ProductPage() {
       />
 
       <div className="product-layout">
-        <ProductGallery product={product} />
+        <ProductGallery key={product.id} product={product} />
         <div className="product-details">
           <p className="eyebrow">{statusLabel(product.status)}</p>
           <div className="product-title-row">
@@ -168,6 +171,16 @@ export function ProductPage() {
 
           {canOrder ? (
             <div className="product-actions">
+              <p className="buy-bar-info">
+                <strong>
+                  {showSummary
+                    ? formatPriceSummary(product)
+                    : product.price != null
+                      ? formatEffectiveSizePrice(product, size)
+                      : product.name}
+                </strong>
+                {product.sizes?.length ? <span>{size ? `Size ${size}` : "No size selected"}</span> : null}
+              </p>
               <button
                 type="button"
                 className="btn btn-primary btn-block"

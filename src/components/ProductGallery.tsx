@@ -1,13 +1,34 @@
-import { useState } from "react";
+import { useRef, useState, type TouchEvent } from "react";
 import type { Product } from "../types/product";
 
 export function ProductGallery({ product }: { product: Product }) {
   const [index, setIndex] = useState(0);
   const current = product.images[index] ?? product.images[0];
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  function step(direction: 1 | -1) {
+    setIndex((value) => (value + direction + product.images.length) % product.images.length);
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || product.images.length < 2) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    // Only a mostly sideways swipe changes the photo, so page scrolling still works.
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  }
 
   return (
     <div className="gallery">
-      <div className="gallery-main">
+      <div
+        className="gallery-main"
+        onTouchStart={(event) => {
+          touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        }}
+        onTouchEnd={onTouchEnd}
+      >
         <img
           src={current}
           alt={`${product.alt} — view ${index + 1}`}
@@ -21,7 +42,7 @@ export function ProductGallery({ product }: { product: Product }) {
               type="button"
               className="gallery-nav prev"
               aria-label="Previous image"
-              onClick={() => setIndex((value) => (value === 0 ? product.images.length - 1 : value - 1))}
+              onClick={() => step(-1)}
             >
               ‹
             </button>
@@ -29,10 +50,13 @@ export function ProductGallery({ product }: { product: Product }) {
               type="button"
               className="gallery-nav next"
               aria-label="Next image"
-              onClick={() => setIndex((value) => (value === product.images.length - 1 ? 0 : value + 1))}
+              onClick={() => step(1)}
             >
               ›
             </button>
+            <span className="gallery-count">
+              {index + 1} / {product.images.length}
+            </span>
           </>
         ) : null}
       </div>
